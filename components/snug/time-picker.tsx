@@ -51,7 +51,8 @@ function TimePicker({
     given,
     defaultValue,
     onValueChange,
-    () => setText(null)
+    () => setText(null),
+    true
   )
   const [focused, setFocused] = React.useState(false)
   const said = value ? sayTime(minutes(value), locale) : ""

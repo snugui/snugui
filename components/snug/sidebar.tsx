@@ -503,6 +503,15 @@ const sidebarMenuButtonVariants = cva(
   }
 )
 
+/** On a phone the sidebar lies over the page, so a link also closes it. */
+function useCloseOnLink() {
+  const { isMobile, setOpenMobile } = useSidebar()
+  return (event: React.MouseEvent<HTMLElement>) => {
+    if (isMobile && event.currentTarget instanceof HTMLAnchorElement)
+      setOpenMobile(false)
+  }
+}
+
 function SidebarMenuButton({
   render,
   isActive = false,
@@ -517,10 +526,12 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar()
+  const close = useCloseOnLink()
   const comp = useRender({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
+        onClick: close,
         className: cn(sidebarMenuButtonVariants({ variant, size }), className),
       },
       props
@@ -681,10 +692,12 @@ function SidebarMenuSubButton({
     size?: "sm" | "md"
     isActive?: boolean
   }) {
+  const close = useCloseOnLink()
   return useRender({
     defaultTagName: "a",
     props: mergeProps<"a">(
       {
+        onClick: close,
         className: cn(
           "flex h-7 min-w-0 -translate-x-[calc(1px*var(--dir,1))] items-center gap-2 overflow-hidden rounded-lg px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
           className

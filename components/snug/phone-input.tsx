@@ -51,7 +51,8 @@ function PhoneInput({
   const inputId = id ?? own
   const input = React.useRef<HTMLInputElement>(null)
   const both = useBothRefs(input, ref)
-  const [picked, setPicked] = React.useState(country)
+  // Nothing until someone picks one, as yours can come in later.
+  const [picked, setPicked] = React.useState<string>()
   // What starts with a plus, until it says which country it is.
   const [plus, setPlus] = React.useState<string>()
   const [value, setValue, root] = useValue(
@@ -59,12 +60,13 @@ function PhoneInput({
     defaultValue,
     onValueChange,
     () => {
-      setPicked(country)
+      setPicked(undefined)
       setPlus(undefined)
-    }
+    },
+    true
   )
   const [left, setLeft] = React.useState(false)
-  const parts = splitPhone(value, picked)
+  const parts = splitPhone(value, picked ?? country)
   const place = parts.country
   const short = left && parts.digits !== "" && parts.digits.length < place.least
   const problem =
@@ -151,7 +153,17 @@ function PhoneInput({
               return write(found.code, digits.slice(found.code.length))
             }
             setPlus(undefined)
-            write(place.code, text.replace(/\D/g, "").slice(0, 14))
+            const digits = text.replace(/\D/g, "").slice(0, 14)
+            const { selectionStart } = event.target
+            const before = text.slice(0, selectionStart ?? 0).replace(/\D/g, "")
+            // When React writes the spaces, the cursor jumps to the end. So in
+            // the middle of a number they are written here, and it stays.
+            if (before.length < digits.length) {
+              const at = groupPhone(before, place.groups).length
+              event.target.value = groupPhone(digits, place.groups)
+              event.target.setSelectionRange(at, at)
+            }
+            write(place.code, digits)
           }}
           className={cn(inputStyle, "tabular-nums")}
         />

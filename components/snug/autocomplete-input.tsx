@@ -110,7 +110,11 @@ function AutocompleteInput({
               event.preventDefault()
               accept()
             }
-            if (event.key === "Escape") setRefused(value)
+            if (event.key === "Escape") {
+              // A dialog around the field stays open.
+              event.stopPropagation()
+              setRefused(value)
+            }
           }}
           className={inputStyle}
         />

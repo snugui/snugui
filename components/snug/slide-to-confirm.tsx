@@ -40,6 +40,11 @@ function SlideToConfirm({
   const start = React.useRef(0)
   const way = React.useRef(1)
   const room = () => (box.current?.clientWidth ?? 0) - KNOB - 8
+  const slid = (event: React.PointerEvent) =>
+    Math.min(
+      1,
+      Math.max(0, (way.current * (event.clientX - start.current)) / room())
+    )
 
   const finish = async () => {
     setMoving(false)
@@ -95,13 +100,12 @@ function SlideToConfirm({
           setMoving(true)
         }}
         onPointerMove={(event) => {
-          if (!moving) return
-          const next = (way.current * (event.clientX - start.current)) / room()
-          setPart(Math.min(1, Math.max(0, next)))
+          if (moving) setPart(slid(event))
         }}
-        onPointerUp={() => {
+        onPointerUp={(event) => {
           if (!moving) return
-          if (part > 0.92) finish()
+          // From the pointer. After a quick slide, `part` is one move behind.
+          if (slid(event) > 0.92) finish()
           else {
             setMoving(false)
             setPart(0)

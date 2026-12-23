@@ -44,6 +44,7 @@ function InlineEdit({
 }: InlineEditProps) {
   const [value, setValue] = useValue(given, defaultValue)
   const [text, setText] = React.useState<string>()
+  const [before, setBefore] = React.useState("")
   const [error, setError] = React.useState<string>()
   const part = React.useRef<HTMLElement>(null)
   const both = useBothRefs(part, ref)
@@ -60,7 +61,8 @@ function InlineEdit({
   const keep = (back: boolean) => {
     if (text === undefined) return
     const next = text.trim()
-    if (next === value) return leave(back)
+    // Not touched, but maybe changed by someone else meanwhile. Theirs stays.
+    if (next === value || next === before.trim()) return leave(back)
     const problem = onSave?.(next)
     if (problem) return setError(problem)
     setValue(next)
@@ -79,7 +81,10 @@ function InlineEdit({
           id={id}
           type="button"
           disabled={disabled}
-          onClick={() => setText(value)}
+          onClick={() => {
+            setText(value)
+            setBefore(value)
+          }}
           className="group/edit -mx-2 flex min-w-0 items-center gap-2 rounded-lg px-2 text-start transition-colors duration-150 outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
         >
           <span className={cn("truncate", !value && "text-muted-foreground")}>
@@ -114,7 +119,11 @@ function InlineEdit({
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing) return
               if (event.key === "Enter") keep(true)
-              if (event.key === "Escape") leave(true)
+              if (event.key === "Escape") {
+                // A dialog around it stays open.
+                event.stopPropagation()
+                leave(true)
+              }
             }}
             onBlur={() => keep(false)}
             className="col-start-1 row-start-1 w-full min-w-0 bg-transparent tracking-[inherit] outline-none [font:inherit] placeholder:text-muted-foreground"

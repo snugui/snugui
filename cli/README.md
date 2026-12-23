@@ -1,6 +1,6 @@
 # snugui
 
-Puts [Snug UI](https://snugui.com) components in your React project: buttons,
+Puts [Snug UI](https://snugui.com) components in your React project, like buttons,
 forms, date pickers, charts, tables, AI chat and more, made with Tailwind CSS.
 You get the code itself, so it is yours to change.
 
@@ -11,7 +11,7 @@ npx snugui add button
 That's all. The first time, the styles come along.
 
 You need React 19.2 and Tailwind CSS 4, in Next.js, Vite or another React
-project. It also works next to shadcn/ui: everything goes in one folder,
+project. It also works next to shadcn/ui. Everything goes in one folder,
 `components/snug`, and nothing of yours changes.
 
 ## What it does

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useDirection } from "@base-ui/react/direction-provider"
 import { readKey } from "@/components/snug/lib/direction"
 import { cn } from "cn"
 import useEmblaCarousel, {
@@ -59,6 +60,7 @@ function Carousel({
   }) {
   const [carouselRef, api] = useEmblaCarousel(
     {
+      direction: useDirection(),
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
     },

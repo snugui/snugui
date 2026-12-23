@@ -33,7 +33,9 @@ function ImageGallery({
   /** How lively it is. The nearest setting wins. */ motion?: Motion
 }) {
   const [open, setOpen] = React.useState(false)
-  const [at, setAt] = React.useState(0)
+  const [place, setAt] = React.useState(0)
+  // The next product can have fewer photos.
+  const at = Math.min(place, photos.length - 1)
   const [close, setClose] = React.useState<[x: number, y: number]>()
   const swipe = React.useRef<number>(undefined)
   const small = photos.slice(1, 5)
@@ -125,8 +127,10 @@ function ImageGallery({
               }}
               onClick={(event) => {
                 if (
+                  // The keyboard has no place, so it can't have swiped.
+                  event.detail > 0 &&
                   Math.abs(event.clientX - (swipe.current ?? event.clientX)) >
-                  10
+                    10
                 )
                   return
                 const box = event.currentTarget.getBoundingClientRect()

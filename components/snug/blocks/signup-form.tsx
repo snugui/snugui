@@ -44,7 +44,7 @@ export function SignupForm({
     setPerson((now) => ({ ...now, ...part }))
   const wrong = {
     name: person.name.trim() ? undefined : "What should we call you?",
-    email: taken ?? (isEmail(person.email) ? undefined : "Write a full email"),
+    email: isEmail(person.email) ? undefined : "Write a full email",
     password:
       judgePassword(person.password).level >= 2
         ? undefined
@@ -70,6 +70,8 @@ export function SignupForm({
           )
           return
         }
+        // What your server said last time doesn't stop another try.
+        setTaken(undefined)
         setBusy(true)
         try {
           await onSignUp({ ...person, email: person.email.trim() })
@@ -97,7 +99,7 @@ export function SignupForm({
           type="email"
           autoComplete="email"
           value={person.email}
-          error={tried ? wrong.email : undefined}
+          error={taken ?? (tried ? wrong.email : undefined)}
           onChange={(event) => {
             set({ email: event.target.value })
             setTaken(undefined)

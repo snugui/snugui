@@ -40,19 +40,21 @@ export function ResetPasswordForm({
 }: ResetPasswordFormProps) {
   const [step, setStep] = React.useState<StepperStep>("email")
   const [email, setEmail] = React.useState(given)
-  const [code, setCode] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [problem, setProblem] = React.useState<string>()
   const title = React.useRef<HTMLHeadingElement>(null)
 
+  const goTo = (next: StepperStep) => {
+    setStep(next)
+    requestAnimationFrame(() => title.current?.focus())
+  }
   const run = async (work: () => Promise<void>, next: StepperStep) => {
     setBusy(true)
     setProblem(undefined)
     try {
       await work()
-      setStep(next)
-      requestAnimationFrame(() => title.current?.focus())
+      goTo(next)
     } catch (error) {
       setProblem(explain(error))
     } finally {
@@ -111,16 +113,8 @@ export function ResetPasswordForm({
         <OtpField
           autoFocus
           label="Code from your email"
-          value={code}
-          error={problem}
-          disabled={busy}
-          onValueChange={(next) => {
-            setCode(next)
-            setProblem(undefined)
-          }}
-          onComplete={(next) =>
-            void run(() => onCheck(email, next), "password")
-          }
+          onCheck={(code) => onCheck(email.trim(), code)}
+          onDone={() => goTo("password")}
           onResend={() => void onSend(email)}
         />
       )}

@@ -132,11 +132,16 @@ function FileUpload({
   const stops = React.useRef(new Map<string, AbortController>())
   const count = React.useRef(0)
   const latest = React.useRef<UploadedFile[]>([])
+  // The newest one, as a file is on its way longer than one draw.
+  const tell = React.useRef(onFilesChange)
+  React.useEffect(() => {
+    tell.current = onFilesChange
+  })
 
   const change = (next: UploadedFile[]) => {
     latest.current = next
     setFiles(next)
-    onFilesChange?.(next)
+    tell.current?.(next)
   }
   const patch = (fileId: string, part: Partial<UploadedFile>) =>
     change(

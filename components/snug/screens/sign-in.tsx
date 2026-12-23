@@ -29,7 +29,6 @@ export function SignIn({
 }: SignInProps) {
   const [email, setEmail] = React.useState("")
   const [sent, setSent] = React.useState(false)
-  const [code, setCode] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string>()
 
@@ -78,24 +77,8 @@ export function SignIn({
               <OtpField
                 autoFocus
                 label="Code from your email"
-                value={code}
                 error={error}
-                disabled={busy}
-                onValueChange={(next) => {
-                  setCode(next)
-                  setError(undefined)
-                }}
-                onComplete={(next) =>
-                  run(async () => {
-                    try {
-                      await onCheckCode(email, next)
-                    } catch (error) {
-                      // A wrong code makes room for the next try.
-                      setCode("")
-                      throw error
-                    }
-                  })
-                }
+                onCheck={(code) => onCheckCode(email, code)}
                 onResend={() => run(() => onSendCode(email))}
               />
               <Button
@@ -103,7 +86,6 @@ export function SignIn({
                 className="-ms-4 mt-6 self-start"
                 onClick={() => {
                   setSent(false)
-                  setCode("")
                   setError(undefined)
                 }}
               >

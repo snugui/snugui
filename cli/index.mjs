@@ -414,7 +414,11 @@ async function add(wanted) {
   const first = !existsSync(placeOf(project, `${FOLDER}/styles.css`))
   // All of them before anything is written, so a typo in the last one doesn't
   // leave you with half of it.
-  const items = await Promise.all([...new Set(wanted)].map(getItem))
+  // A few at a time. Hundreds at once are too much for some connections.
+  const names = [...new Set(wanted)]
+  const items = []
+  for (let at = 0; at < names.length; at += 32)
+    items.push(...(await Promise.all(names.slice(at, at + 32).map(getItem))))
   const pages = items.find((item) => item.meta?.needs === "next")
   if (pages && !project.packages.next)
     throw new Stop(

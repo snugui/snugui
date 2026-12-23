@@ -79,6 +79,11 @@ function TagInput({
       look={look}
       motion={motion}
       className={className}
+      onBlur={(event) => {
+        // Going on to an idea isn't leaving. The half word isn't a tag then.
+        if (text.trim() && !event.currentTarget.contains(event.relatedTarget))
+          add(text)
+      }}
       answer={
         full ? (
           <span className="text-muted-foreground">
@@ -142,7 +147,6 @@ function TagInput({
             if (event.key === "Backspace" && !text && tags.length)
               setTags(tags.slice(0, -1))
           }}
-          onBlur={() => text.trim() && add(text)}
           className={cn(inputStyle, "w-24 flex-1")}
         />
       </div>

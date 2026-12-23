@@ -97,7 +97,8 @@ function CurrencyInput({
     given,
     defaultValue,
     onValueChange,
-    () => setText(null)
+    () => setText(null),
+    true
   )
 
   const show = (amount: number) => write(amount, decimals, locale)

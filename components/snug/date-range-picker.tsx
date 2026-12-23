@@ -31,7 +31,7 @@ type DateRangePickerProps = Omit<FieldOptions, "required" | "ref"> & {
   unit?: "day" | "night"
   /** One press for the usual ones. The start and end count from today. */
   presets?: { label: string; from: number; to: number }[]
-  /** Days that can't be picked: a list, or a function that says yes or no. */
+  /** Days that can't be picked, as a list or a function that says yes or no. */
   blocked?: string[] | ((day: string) => boolean)
 }
 
@@ -136,6 +136,14 @@ function DateRangePicker({
             {presets.map((one) => (
               <FieldChoice
                 key={one.label}
+                // Not over a day that is taken. Only a browser knows today.
+                disabled={
+                  open &&
+                  Array.from({ length: one.to - one.from + 1 }, (_, index) =>
+                    addDays(new Date(), one.from + index)
+                  ).some(taken)
+                }
+                className="disabled:pointer-events-none disabled:opacity-35"
                 onClick={() => {
                   const today = new Date()
                   setValue({

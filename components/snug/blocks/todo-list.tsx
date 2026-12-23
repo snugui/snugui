@@ -5,13 +5,10 @@ import { PlusIcon } from "lucide-react"
 
 import { Card } from "@/components/snug/card"
 import { Checkbox } from "@/components/snug/checkbox"
+import { useToday } from "@/components/snug/hooks/use-browser"
 import { useGlide } from "@/components/snug/hooks/use-glide"
-import {
-  fromISO,
-  parseDate,
-  startOfToday,
-  toISO,
-} from "@/components/snug/lib/parse-date"
+import { isDayFirst } from "@/components/snug/lib/locale"
+import { fromISO, parseDate, toISO } from "@/components/snug/lib/parse-date"
 import { cn } from "cn"
 import { useLocale } from "@/components/snug/locale-provider"
 
@@ -32,12 +29,15 @@ type TodoListProps = {
   className?: string
 }
 
+/** Tasks are kept, so it has to be new the next time too. */
+const newId = () => `new-${Date.now()}`
+
 /** "Call Nina next friday" is a task for that day. The last words that make a date win. */
-function split(text: string, today: Date) {
+function split(text: string, today: Date, dayFirst: boolean) {
   const words = text.trim().split(/\s+/)
   for (let count = Math.min(5, words.length - 1); count > 0; count--) {
     const last = words.slice(-count).join(" ")
-    const day = parseDate(last.replace(/^(on|by) /i, ""), { today })
+    const day = parseDate(last.replace(/^(on|by) /i, ""), { today, dayFirst })
     if (day)
       return {
         title: words
@@ -61,11 +61,9 @@ export function TodoList({
   const { locale } = useLocale()
   const [text, setText] = React.useState("")
   // The server can't know what day it is for the reader.
-  const [today, setToday] = React.useState<Date | null>(
-    pretend ? fromISO(pretend) : null
-  )
-  const count = React.useRef(0)
-  const found = today && text.trim() ? split(text, today) : undefined
+  const today = fromISO(useToday(pretend))
+  const found =
+    today && text.trim() ? split(text, today, isDayFirst(locale)) : undefined
   const say = (iso: string) =>
     today && iso === toISO(today)
       ? "Today"
@@ -96,14 +94,7 @@ export function TodoList({
         onSubmit={(event) => {
           event.preventDefault()
           if (!found?.title) return
-          count.current += 1
-          onTasksChange([
-            ...tasks,
-            {
-              id: `new-${count.current}-${encodeURIComponent(found.title)}`,
-              ...found,
-            },
-          ])
+          onTasksChange([...tasks, { id: newId(), ...found }])
           setText("")
         }}
       >
@@ -115,7 +106,6 @@ export function TodoList({
           aria-label="New task"
           placeholder="Try “Call Nina next friday”"
           value={text}
-          onFocus={() => !pretend && setToday(startOfToday())}
           onChange={(event) => setText(event.target.value)}
           className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-[15px]"
         />

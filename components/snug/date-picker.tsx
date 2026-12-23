@@ -86,7 +86,8 @@ function DatePicker({
     given,
     defaultValue,
     onValueChange,
-    () => setText(null)
+    () => setText(null),
+    true
   )
   const [focused, setFocused] = React.useState(false)
   // Set on focus, as the server can't know which day it is for you.

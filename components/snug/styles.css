@@ -563,6 +563,18 @@
 }
 
 /*
+ * A field the browser filled in keeps its own color. Browsers paint it yellow
+ * or blue and allow no other background, but they let it end at the letters.
+ */
+[data-snug] :is(input, textarea, select):autofill,
+[data-snug]:is(input, textarea, select):autofill {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+}
+
+/*
  * Fades the edge of a box where there is more to see. A browser that doesn't
  * know this yet shows a plain edge.
  */

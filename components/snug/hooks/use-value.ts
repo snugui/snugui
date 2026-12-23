@@ -42,9 +42,17 @@ export function useValue<T>(
   first: T,
   onChange?: (value: T) => void,
   /** Clears what else the component remembers, like half typed words. */
-  onReset?: () => void
+  onReset?: () => void,
+  /** Also clears it when your code changes the value, and not the person. */
+  follow = false
 ) {
   const [own, setOwn] = React.useState(first)
+  // What your code gave last, and what the person said last.
+  const [known, setKnown] = React.useState({ given, said: given })
+  if (follow && !Object.is(given, known.given)) {
+    setKnown({ given, said: given })
+    if (!Object.is(given, known.said)) onReset?.()
+  }
   const value = given === undefined ? own : given
   const root = useFormReset(() => {
     onReset?.()
@@ -55,6 +63,7 @@ export function useValue<T>(
   return [
     value,
     (next: T) => {
+      if (follow) setKnown((now) => ({ ...now, said: next }))
       if (given === undefined) setOwn(next)
       onChange?.(next)
     },

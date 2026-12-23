@@ -147,7 +147,7 @@ function FileTree({
                 if (hit) go(lines.indexOf(hit))
               }
             }}
-            style={{ paddingLeft: `${depth * 1.25 + 0.5}rem` }}
+            style={{ paddingInlineStart: `${depth * 1.25 + 0.5}rem` }}
             className={cn(
               "relative flex h-9 cursor-(--cursor) items-center gap-2 rounded-[10px] pe-3 transition-colors duration-150 outline-none select-none hover:bg-foreground/4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               node.id === value && "bg-foreground/7 font-medium"
