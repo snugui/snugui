@@ -1,0 +1,1121 @@
+/*
+ * How Snug UI looks and moves. Read it once in your own CSS file, right after
+ * Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "../components/snug/styles.css";
+ */
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+/* Turned off, by any means, but not while it is busy working. */
+@custom-variant off (&:is(:disabled, [data-disabled]):not([aria-busy="true"]));
+
+/*
+ * One way of moving. 150 for color, 200 for small things, 300 for things that
+ * open or travel, 500 for numbers and charts.
+ */
+@theme {
+  --ease-snug: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fill: fill linear both;
+  --animate-pass: pass linear infinite;
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes pass {
+    to {
+      transform: translateX(calc(-100% * var(--dir, 1)));
+    }
+  }
+}
+
+/* The states of a component. The same as in shadcn/ui, so both go together. */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-checked {
+  &:where([data-state="checked"]),
+  &:where([data-checked]:not([data-checked="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-unchecked {
+  &:where([data-state="unchecked"]),
+  &:where([data-unchecked]:not([data-unchecked="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-selected {
+  &:where([data-selected="true"]) {
+    @slot;
+  }
+}
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-active {
+  &:where([data-state="active"]),
+  &:where([data-active]:not([data-active="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) {
+    @slot;
+  }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) {
+    @slot;
+  }
+}
+
+@theme inline {
+  /* Your own font, the one Next.js starts with, or the one of the computer. */
+  --font-sans: var(
+    --font-sans,
+    var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif)
+  );
+  --font-mono: var(
+    --font-mono,
+    var(--font-geist-mono, ui-monospace, SFMono-Regular, Menlo, monospace)
+  );
+  --font-heading: var(--font-sans, var(--font-geist-sans, inherit));
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-danger: var(--danger);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.235 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.51 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.53 0.17 30);
+  --danger: oklch(0.575 0.175 30);
+  --positive: oklch(0.49 0.11 150);
+  --positive-soft: oklch(0.87 0.16 128);
+  --positive-fill: oklch(0.7 0.16 146);
+  --negative: oklch(0.53 0.17 30);
+  --negative-soft: oklch(0.85 0.09 50);
+  --negative-fill: oklch(0.69 0.18 32);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.7 0.16 146);
+  --chart-1-soft: oklch(0.87 0.16 128);
+  --chart-2: oklch(0.74 0.11 295);
+  --chart-3: oklch(0.82 0.11 70);
+  --chart-4: oklch(0.76 0.09 225);
+  --chart-5: oklch(0.8 0.01 260);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --raised: oklch(1 0 0);
+  --shadow-surface:
+    0 0 0 1px oklch(0.145 0 0 / 6%), 0 1px 2px oklch(0 0 0 / 4%),
+    0 16px 32px -20px oklch(0 0 0 / 12%);
+  --shadow-control:
+    0 0 0 1px oklch(0.145 0 0 / 9%), 0 1px 2px oklch(0 0 0 / 5%),
+    0 6px 12px -8px oklch(0 0 0 / 12%);
+  --shadow-floating:
+    0 0 0 1px oklch(0.145 0 0 / 7%), 0 2px 6px oklch(0 0 0 / 5%),
+    0 24px 48px -16px oklch(0 0 0 / 24%);
+  --shadow-lifted:
+    0 0 0 1.5px oklch(0.145 0 0 / 58%), 0 2px 6px oklch(0 0 0 / 5%),
+    0 22px 40px -20px oklch(0 0 0 / 30%);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.955 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.79 0.12 38);
+  --danger: oklch(0.575 0.175 30);
+  --positive: oklch(0.83 0.14 142);
+  --positive-soft: oklch(0.88 0.16 128);
+  --positive-fill: oklch(0.72 0.16 146);
+  --negative: oklch(0.79 0.12 38);
+  --negative-soft: oklch(0.86 0.09 52);
+  --negative-fill: oklch(0.7 0.17 32);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.72 0.16 146);
+  --chart-1-soft: oklch(0.88 0.16 128);
+  --chart-2: oklch(0.72 0.12 295);
+  --chart-3: oklch(0.8 0.11 70);
+  --chart-4: oklch(0.74 0.09 225);
+  --chart-5: oklch(0.5 0.01 260);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.955 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --raised: oklch(0.235 0 0);
+  --shadow-surface:
+    inset 0 1px 0 oklch(1 0 0 / 5%), 0 0 0 1px oklch(1 0 0 / 6%);
+  --shadow-control:
+    inset 0 1px 0 oklch(1 0 0 / 5%), 0 0 0 1px oklch(1 0 0 / 7%);
+  --shadow-floating:
+    inset 0 1px 0 oklch(1 0 0 / 7%), 0 0 0 1px oklch(1 0 0 / 9%),
+    0 24px 48px -12px oklch(0 0 0 / 70%);
+  --shadow-lifted:
+    0 0 0 1.5px oklch(0.985 0 0 / 58%), 0 22px 40px -20px oklch(0 0 0 / 80%);
+}
+
+/*
+ * Color themes. Put data-theme on <html>. Each one only tints the greys and
+ * changes the main color, so green still means good and red still means trouble.
+ */
+[data-theme="sand"] {
+  --background: oklch(0.99 0.0054 75);
+  --foreground: oklch(0.19 0.0144 75);
+  --card: oklch(0.998 0.0018 75);
+  --popover: oklch(0.998 0.0018 75);
+  --raised: oklch(0.998 0.0018 75);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted-foreground: oklch(0.5 0.0168 75);
+  --primary: oklch(0.26 0.015 75);
+  --primary-foreground: oklch(0.985 0.0048 75);
+  --sidebar: oklch(0.975 0.0084 75);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+}
+[data-theme="sand"].dark,
+[data-theme="sand"] .dark {
+  --background: oklch(0.15 0.0084 75);
+  --foreground: oklch(0.97 0.0072 75);
+  --card: oklch(0.21 0.0108 75);
+  --popover: oklch(0.21 0.0108 75);
+  --raised: oklch(0.24 0.012 75);
+  --muted-foreground: oklch(0.71 0.0156 75);
+  --primary: oklch(0.94 0.015 75);
+  --primary-foreground: oklch(0.2 0.02 75);
+  --sidebar: oklch(0.19 0.0096 75);
+}
+[data-theme="walnut"] {
+  --background: oklch(0.99 0.0045 55);
+  --foreground: oklch(0.19 0.012 55);
+  --card: oklch(0.998 0.0015 55);
+  --popover: oklch(0.998 0.0015 55);
+  --raised: oklch(0.998 0.0015 55);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted-foreground: oklch(0.5 0.014 55);
+  --primary: oklch(0.36 0.055 50);
+  --primary-foreground: oklch(0.985 0.004 55);
+  --sidebar: oklch(0.975 0.007 55);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+}
+[data-theme="walnut"].dark,
+[data-theme="walnut"] .dark {
+  --background: oklch(0.15 0.007 55);
+  --foreground: oklch(0.97 0.006 55);
+  --card: oklch(0.21 0.009 55);
+  --popover: oklch(0.21 0.009 55);
+  --raised: oklch(0.24 0.01 55);
+  --muted-foreground: oklch(0.71 0.013 55);
+  --primary: oklch(0.8 0.06 65);
+  --primary-foreground: oklch(0.2 0.02 55);
+  --sidebar: oklch(0.19 0.008 55);
+}
+[data-theme="ocean"] {
+  --background: oklch(0.99 0.0036 245);
+  --foreground: oklch(0.19 0.0096 245);
+  --card: oklch(0.998 0.0012 245);
+  --popover: oklch(0.998 0.0012 245);
+  --raised: oklch(0.998 0.0012 245);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted-foreground: oklch(0.5 0.0112 245);
+  --primary: oklch(0.45 0.13 255);
+  --primary-foreground: oklch(0.985 0.0032 245);
+  --sidebar: oklch(0.975 0.0056 245);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+}
+[data-theme="ocean"].dark,
+[data-theme="ocean"] .dark {
+  --background: oklch(0.15 0.0056 245);
+  --foreground: oklch(0.97 0.0048 245);
+  --card: oklch(0.21 0.0072 245);
+  --popover: oklch(0.21 0.0072 245);
+  --raised: oklch(0.24 0.008 245);
+  --muted-foreground: oklch(0.71 0.0104 245);
+  --primary: oklch(0.78 0.1 245);
+  --primary-foreground: oklch(0.2 0.02 245);
+  --sidebar: oklch(0.19 0.0064 245);
+}
+[data-theme="plum"] {
+  --background: oklch(0.99 0.0036 330);
+  --foreground: oklch(0.19 0.0096 330);
+  --card: oklch(0.998 0.0012 330);
+  --popover: oklch(0.998 0.0012 330);
+  --raised: oklch(0.998 0.0012 330);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --muted-foreground: oklch(0.5 0.0112 330);
+  --primary: oklch(0.42 0.12 330);
+  --primary-foreground: oklch(0.985 0.0032 330);
+  --sidebar: oklch(0.975 0.0056 330);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+}
+[data-theme="plum"].dark,
+[data-theme="plum"] .dark {
+  --background: oklch(0.15 0.0056 330);
+  --foreground: oklch(0.97 0.0048 330);
+  --card: oklch(0.21 0.0072 330);
+  --popover: oklch(0.21 0.0072 330);
+  --raised: oklch(0.24 0.008 330);
+  --muted-foreground: oklch(0.71 0.0104 330);
+  --primary: oklch(0.8 0.09 330);
+  --primary-foreground: oklch(0.2 0.02 330);
+  --sidebar: oklch(0.19 0.0064 330);
+}
+
+/*
+ * Your own color. Set --brand to it and put data-theme="brand" on <html>:
+ *
+ *   :root { --brand: #6d28d9; }
+ *
+ * The main color, the text on it and the tint of the greys are worked out from
+ * it, for light and for dark, so that the text on a button can always be read.
+ */
+@supports (color: oklch(from red min(l, 0.5) c h)) {
+  [data-theme="brand"] {
+    --background: oklch(from var(--brand) 0.99 min(c, 0.004) h);
+    --foreground: oklch(from var(--brand) 0.19 min(c, 0.012) h);
+    --card: oklch(from var(--brand) 0.998 min(c, 0.0015) h);
+    --popover: var(--card);
+    --raised: var(--card);
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --muted-foreground: oklch(from var(--brand) 0.5 min(c, 0.014) h);
+    --primary: oklch(from var(--brand) min(l, 0.52) c h);
+    --primary-foreground: oklch(from var(--brand) 0.985 min(c, 0.004) h);
+    --sidebar: oklch(from var(--brand) 0.975 min(c, 0.007) h);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+  }
+  [data-theme="brand"].dark,
+  [data-theme="brand"] .dark {
+    --background: oklch(from var(--brand) 0.15 min(c, 0.007) h);
+    --foreground: oklch(from var(--brand) 0.97 min(c, 0.006) h);
+    --card: oklch(from var(--brand) 0.21 min(c, 0.009) h);
+    --raised: oklch(from var(--brand) 0.24 min(c, 0.01) h);
+    --muted-foreground: oklch(from var(--brand) 0.71 min(c, 0.013) h);
+    --primary: oklch(from var(--brand) max(l, 0.78) min(c, 0.12) h);
+    --primary-foreground: oklch(from var(--brand) 0.2 min(c, 0.02) h);
+    --sidebar: oklch(from var(--brand) 0.19 min(c, 0.008) h);
+  }
+}
+
+/*
+ * Right to left. Put dir="rtl" on your html tag and everything turns around.
+ * --dir is 1 or -1, for things that move sideways.
+ */
+[dir="rtl"] {
+  --dir: -1;
+}
+[dir="ltr"] {
+  --dir: 1;
+}
+/* The hand over everything you can press. Like the arrow more? Write
+   data-cursor="arrow" on your html tag. */
+:root {
+  --cursor: pointer;
+}
+[data-cursor="arrow"] {
+  --cursor: default;
+}
+
+/* Only inside of Snug's own components. Yours stay the way they are. */
+@layer base {
+  :where([data-snug], [data-snug] *):is(
+      button,
+      select,
+      summary,
+      [role="button"],
+      [role="tab"],
+      [role="switch"],
+      [role="checkbox"],
+      [role="radio"],
+      [type="checkbox"],
+      [type="radio"]
+    ):not(
+      :disabled,
+      [data-disabled],
+      [aria-disabled="true"],
+      [aria-busy="true"]
+    ) {
+    cursor: var(--cursor);
+  }
+  /* Arrows that mean "back" or "on" point the other way. */
+  :where([data-snug])
+    :is(
+      .lucide-chevron-left,
+      .lucide-chevron-right,
+      .lucide-arrow-left,
+      .lucide-arrow-right,
+      .lucide-arrow-up-right,
+      .lucide-log-out,
+      .lucide-panel-left,
+      .lucide-send,
+      .lucide-send-horizontal
+    ) {
+    scale: var(--dir, 1) 1;
+  }
+  :where([data-snug], [data-snug] *) {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/*
+ * The four surfaces everything is made of. Each one can be changed by the look
+ * of the page, a section, or a single component.
+ */
+
+/** Holds content: cards, charts and tables. */
+@utility surface {
+  background-color: var(--look-surface, var(--card));
+  box-shadow: var(--look-surface-shadow, var(--shadow-surface));
+  border-radius: var(--look-surface-radius, var(--radius-2xl));
+}
+
+/** Opens above the page: menus, popovers and dialogs. The same in every look. */
+@utility floating {
+  background-color: var(--popover);
+  box-shadow: var(--shadow-floating);
+}
+
+/** Something to press that isn't the main action. */
+@utility control {
+  background-color: var(--look-control, var(--raised));
+  box-shadow: var(--look-control-shadow, var(--shadow-control));
+}
+
+/** The track and the picked part of a segmented switch. */
+@utility segments {
+  background-color: var(
+    --look-segments,
+    color-mix(in oklab, var(--foreground) 4%, transparent)
+  );
+}
+@utility segment {
+  background-color: var(--look-segment, var(--card));
+  border-radius: var(--look-segment-radius, var(--radius-lg));
+  box-shadow: var(
+    --look-segment-shadow,
+    0 0 0 1px rgb(0 0 0 / 4%),
+    0 1px 2px rgb(0 0 0 / 8%)
+  );
+  &:is(.dark *) {
+    background-color: var(--look-segment, oklch(1 0 0 / 10%));
+    box-shadow: var(--look-segment-shadow, none);
+  }
+}
+
+/** Something to fill in. Soft at rest. */
+@utility well {
+  background-color: var(
+    --look-well,
+    color-mix(in oklab, var(--foreground) 4.5%, transparent)
+  );
+  box-shadow: var(--look-well-shadow, none);
+}
+
+/*
+ * In the plain look a field that is already filled in reads as text on the page.
+ * The shape comes back while it is empty, hovered or in use.
+ */
+[data-look="plain"] [data-snug="field-box"],
+[data-look="plain"][data-snug="field-box"] {
+  &:has(input[value]:not([value=""])):not(
+      :hover,
+      :focus-within,
+      [data-invalid]
+    ) {
+    background-color: transparent;
+  }
+}
+[data-look="plain"]
+  :is([data-look="raised"], [data-look="soft"])
+  [data-snug="field-box"] {
+  &:has(input[value]:not([value=""])):not(
+      :hover,
+      :focus-within,
+      [data-invalid]
+    ) {
+    background-color: var(--look-well);
+  }
+}
+
+/** Light that passes over words, for as long as something is busy. */
+@utility shining {
+  background-image: linear-gradient(
+    100deg,
+    var(--muted-foreground) 35%,
+    color-mix(in oklab, var(--foreground) 25%, var(--background)) 50%,
+    var(--muted-foreground) 65%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shine 2.4s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+    color: var(--muted-foreground);
+  }
+}
+
+/*
+ * Fades the edge of a box where there is more to see. A browser that doesn't
+ * know this yet shows a plain edge.
+ */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@utility fade-x {
+  mask-image: linear-gradient(
+    var(--fade-to, to right),
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  animation:
+    fade-start 1ms both,
+    fade-end 1ms both;
+  animation-timeline: scroll(self inline);
+  animation-range:
+    0 6rem,
+    calc(100% - 6rem) 100%;
+  &:dir(rtl) {
+    --fade-to: to left;
+  }
+}
+@utility fade-y {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  animation:
+    fade-start 1ms both,
+    fade-end 1ms both;
+  animation-timeline: scroll(self y);
+  animation-range:
+    0 6rem,
+    calc(100% - 6rem) 100%;
+}
+@utility fade-bottom {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  animation: fade-end 1ms both;
+  animation-timeline: scroll(self y);
+  animation-range: calc(100% - 6rem) 100%;
+}
+
+/** Where you are working right now. The same in every look. */
+@utility lifted {
+  background-color: var(--raised);
+  box-shadow: var(--shadow-lifted);
+}
+
+/*
+ * One word changes the look. Put data-look on the page, a section or a single
+ * component. The nearest one wins. A dark part of a light page mixes its colors
+ * again, so "dark" on a section is enough.
+ */
+[data-look="raised"],
+[data-look="raised"]
+  .dark:not([data-look], [data-look] [data-look]:not([data-look="raised"]) *) {
+  --look-surface: var(--card);
+  --look-ground: var(--card);
+  --look-surface-shadow: var(--shadow-surface);
+  --look-surface-radius: var(--radius-2xl);
+  --look-pad: initial;
+  --look-control: var(--raised);
+  --look-control-shadow: var(--shadow-control);
+  --look-control-line: none;
+  --look-segments: initial;
+  --look-segment: initial;
+  --look-segment-radius: initial;
+  --look-segment-shadow: initial;
+  --look-well: var(--raised);
+  --look-well-shadow: var(--shadow-control);
+}
+[data-look="soft"],
+[data-look="soft"]
+  .dark:not([data-look], [data-look] [data-look]:not([data-look="soft"]) *) {
+  --look-surface: color-mix(
+    in oklab,
+    var(--foreground) 3.2%,
+    var(--background)
+  );
+  --look-ground: var(--look-surface);
+  --look-surface-shadow: none;
+  --look-surface-radius: var(--radius-2xl);
+  --look-pad: initial;
+  --look-control: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --look-control-shadow: none;
+  --look-control-line: none;
+  --look-segments: transparent;
+  --look-segment-radius: initial;
+  --look-segment: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --look-segment-shadow: none;
+  --look-well: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --look-well-shadow: none;
+}
+[data-look="plain"],
+[data-look="plain"]
+  .dark:not([data-look], [data-look] [data-look]:not([data-look="plain"]) *) {
+  --look-surface: transparent;
+  --look-ground: var(--background);
+  --look-surface-shadow: inset 0 1px 0
+    color-mix(in oklab, var(--foreground) 12%, transparent);
+  --look-surface-radius: 0px;
+  --look-pad: 0px;
+  --look-control: transparent;
+  --look-control-shadow: none;
+  --look-control-line: underline;
+  --look-segments: transparent;
+  --look-segment: transparent;
+  --look-segment-radius: 0px;
+  --look-segment-shadow: inset 0 -1.5px 0 var(--foreground);
+  --look-well: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  --look-well-shadow: none;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes fade-start {
+  to {
+    --fade-start: 2.5rem;
+  }
+}
+@keyframes fade-end {
+  from {
+    --fade-end: 2.5rem;
+  }
+}
+
+/*
+ * Micro-interactions. One word changes how lively everything is: put
+ * data-motion="lively", "calm" or "off" on the page, a section or a single
+ * component. The nearest one wins.
+ *
+ * Every move says something. A field that shakes means no, a tick that draws
+ * itself means done, and an icon shows what its button does.
+ */
+:root,
+[data-motion="lively"] {
+  --lively: 1;
+  /* Goes a little too far and comes back, like a real thing would. */
+  --ease-answer: linear(
+    0,
+    0.29 11%,
+    0.7 24%,
+    0.93 35%,
+    1.03 46%,
+    1.045 54%,
+    1.02 68%,
+    1
+  );
+}
+[data-motion="calm"],
+[data-motion="off"] {
+  --lively: 0;
+  --ease-answer: var(--ease-snug);
+}
+[data-motion="off"],
+[data-motion="off"] *:not([data-snug="spinner"]) {
+  transition-duration: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-motion] {
+    --lively: 0;
+    --ease-answer: var(--ease-snug);
+  }
+}
+
+/* Buttons and chips sink under your finger, and come back up. */
+[data-snug="button"],
+[data-snug="toggle"],
+[data-snug="toggle-group-item"],
+[data-snug="chip-group"] label {
+  transition-timing-function: var(--ease-answer);
+  transition-duration: calc(150ms + 120ms * var(--lively));
+
+  &:active:not([aria-haspopup], [aria-busy="true"]) {
+    scale: calc(1 - 0.02 - 0.025 * var(--lively));
+    transition-duration: 90ms;
+  }
+}
+
+/* What you turn on lands with a little weight. */
+[data-snug="switch-thumb"],
+[data-snug="slider-thumb"],
+[data-snug="checkbox"],
+[data-snug="radio-group-item"] {
+  transition-timing-function: var(--ease-answer);
+  transition-duration: calc(180ms + 140ms * var(--lively));
+}
+[data-snug="slider-thumb"]:active {
+  scale: calc(1.08 + 0.12 * var(--lively));
+}
+[data-snug="checkbox"][data-checked],
+[data-snug="checkbox"][data-indeterminate],
+[data-snug="radio-group-item"][data-checked] {
+  animation: land calc(320ms * var(--lively)) var(--ease-answer);
+}
+[data-snug="tabs-indicator"] {
+  transition-timing-function: var(--ease-answer);
+  transition-duration: calc(260ms + 100ms * var(--lively));
+}
+
+/* No. Shaking the head needs no words, and the words are there too. */
+[data-snug="field-box"][data-invalid],
+[data-snug="otp-field"]:has([aria-invalid="true"]),
+[data-snug="input"][aria-invalid="true"],
+[data-snug="textarea"][aria-invalid="true"],
+[data-snug] [role="radiogroup"][aria-invalid="true"],
+[data-snug][role="radiogroup"][aria-invalid="true"] {
+  animation: no calc(360ms * var(--lively)) ease-in-out;
+}
+
+/* What opens grows out of the place you pressed. */
+[data-snug$="menu-content"],
+[data-snug="menubar-content"],
+[data-snug="popover-content"],
+[data-snug="select-content"],
+[data-snug="combobox-content"],
+[data-snug="hover-card-content"],
+[data-snug="tooltip-content"] {
+  &[data-open] {
+    animation-timing-function: var(--ease-answer);
+    animation-duration: calc(150ms + 90ms * var(--lively));
+  }
+}
+[data-snug="dialog-content"][data-open],
+[data-snug="alert-dialog-content"][data-open] {
+  animation-timing-function: var(--ease-answer);
+  animation-duration: calc(150ms + 150ms * var(--lively));
+}
+[data-snug="accordion-content"][data-open] > *,
+[data-snug="collapsible-content"][data-open] > * {
+  animation: rise calc(320ms * var(--lively)) var(--ease-snug);
+}
+
+/* Numbers and charts arrive from where they start. */
+[data-snug] [data-part="line"],
+[data-snug="sparkline"] {
+  animation: reveal calc(700ms * var(--lively)) var(--ease-snug);
+}
+[data-snug="stacked-bar-chart"] li > span[aria-hidden],
+[data-snug="waterfall-chart"] li > span:first-of-type + span,
+[data-snug] [data-part="bar"] {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow calc(520ms * var(--lively)) var(--ease-snug) backwards;
+  animation-delay: calc(sibling-index() * 22ms * var(--lively));
+}
+[data-snug="progress-ring"][data-done] {
+  animation: land calc(420ms * var(--lively)) var(--ease-answer);
+}
+[data-snug="badge"] > svg {
+  animation: land calc(320ms * var(--lively)) var(--ease-answer);
+}
+
+/* A row of people makes room when you want to see who they are. */
+[data-snug="avatar-stack"] {
+  & > * {
+    transition: margin 260ms var(--ease-answer);
+  }
+  &:hover > * + * {
+    margin-left: calc(-0.375rem + 0.25rem * var(--lively));
+  }
+}
+[data-snug="empty-state"] > [aria-hidden] > * {
+  animation: rise calc(420ms * var(--lively)) var(--ease-snug) backwards;
+  animation-delay: calc(sibling-index() * 60ms * var(--lively));
+}
+/* The key on the screen goes down with the one under your finger. */
+[data-snug="kbd"] {
+  transition:
+    translate 120ms var(--ease-answer),
+    background-color 120ms;
+
+  &[data-down] {
+    translate: 0 calc(1.5px * var(--lively));
+    background-color: color-mix(in oklab, currentColor 28%, transparent);
+  }
+}
+
+/*
+ * Icons do what they mean, once, when you point at their button. They are found
+ * by the class that Lucide gives them, so there is nothing to set up.
+ */
+@media (hover: hover) {
+  :where([data-snug], [data-snug] *):is(
+      button,
+      a,
+      label,
+      summary,
+      [role="menuitem"],
+      [role="button"]
+    ):is(:hover, :focus-visible, [data-highlighted])
+    > .lucide:not(.animate-spin),
+  :where([data-snug], [data-snug] *):is(button, a):is(:hover, :focus-visible)
+    > span
+    > .lucide {
+    animation: var(--icon-move, none)
+      calc(var(--icon-time, 420ms) * var(--lively)) var(--ease-snug);
+    transform-origin: var(--icon-from, center);
+  }
+}
+.lucide-arrow-right,
+.lucide-chevron-right:not([class*="rotate"]),
+.lucide-send-horizontal,
+.lucide-log-out,
+.lucide-play {
+  --icon-move: go;
+  --go: 3px 0;
+}
+.lucide-arrow-left,
+.lucide-chevron-left,
+.lucide-undo {
+  --icon-move: go;
+  --go: -3px 0;
+}
+.lucide-arrow-up,
+.lucide-upload,
+.lucide-share {
+  --icon-move: go;
+  --go: 0 -3px;
+}
+.lucide-arrow-down,
+.lucide-download,
+.lucide-chevron-down {
+  --icon-move: go;
+  --go: 0 2.5px;
+}
+.lucide-send,
+.lucide-arrow-up-right,
+.lucide-copy,
+.lucide-link {
+  --icon-move: go;
+  --go: 2px -2px;
+}
+.lucide-bell {
+  --icon-move: ring;
+  --icon-time: 620ms;
+  --icon-from: top;
+}
+.lucide-shopping-bag,
+.lucide-tag,
+.lucide-gift,
+.lucide-lock,
+.lucide-phone {
+  --icon-move: ring;
+  --icon-from: top;
+}
+.lucide-settings,
+.lucide-sun,
+.lucide-plus,
+.lucide-x,
+.lucide-rotate-cw,
+.lucide-refresh-cw {
+  --icon-move: turn;
+}
+.lucide-rotate-ccw {
+  --icon-move: turn;
+  --turn: -90deg;
+}
+.lucide-heart,
+.lucide-star,
+.lucide-sparkles,
+.lucide-search,
+.lucide-message-circle,
+.lucide-mail,
+.lucide-image,
+.lucide-smile-plus,
+.lucide-package,
+.lucide-house,
+.lucide-calendar,
+.lucide-users,
+.lucide-user-round {
+  --icon-move: beat;
+}
+.lucide-pencil,
+.lucide-square-pen,
+.lucide-hammer,
+.lucide-palette,
+.lucide-thumbs-up,
+.lucide-thumbs-down,
+.lucide-moon,
+.lucide-hand {
+  --icon-move: tilt;
+  --icon-from: bottom left;
+}
+.lucide-eye {
+  --icon-move: blink;
+}
+.lucide-truck {
+  --icon-move: go;
+  --go: 4px 0;
+  --icon-time: 560ms;
+}
+/* Only the lid of the bin opens. It goes a little past the icon's own box. */
+.lucide-trash-2 {
+  overflow: visible;
+}
+.lucide-trash-2 > :nth-child(n + 4) {
+  transform-origin: 3px 6px;
+  transition: rotate 220ms var(--ease-answer);
+}
+:where([data-snug], [data-snug] *):is(button, [role="menuitem"]):is(
+    :hover,
+    :focus-visible,
+    [data-highlighted]
+  )
+  > .lucide-trash-2
+  > :nth-child(n + 4) {
+  rotate: calc(-16deg * var(--lively));
+}
+
+/* Eight small sparks that fly off and fade. */
+@keyframes burst {
+  from {
+    box-shadow:
+      0 -6px 0 -6px,
+      4px -4px 0 -6px,
+      6px 0 0 -6px,
+      4px 4px 0 -6px,
+      0 6px 0 -6px,
+      -4px 4px 0 -6px,
+      -6px 0 0 -6px,
+      -4px -4px 0 -6px;
+    color: var(--negative-fill);
+  }
+  30% {
+    box-shadow:
+      0 -11px 0 -6px,
+      8px -8px 0 -6px,
+      11px 0 0 -6px,
+      8px 8px 0 -6px,
+      0 11px 0 -6px,
+      -8px 8px 0 -6px,
+      -11px 0 0 -6px,
+      -8px -8px 0 -6px;
+  }
+  to {
+    box-shadow:
+      0 -16px 0 -8px,
+      11px -11px 0 -8px,
+      16px 0 0 -8px,
+      11px 11px 0 -8px,
+      0 16px 0 -8px,
+      -11px 11px 0 -8px,
+      -16px 0 0 -8px,
+      -11px -11px 0 -8px;
+    color: var(--negative-fill);
+  }
+}
+@keyframes land {
+  from {
+    scale: 0.82;
+  }
+}
+@keyframes no {
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -10% -20% 0);
+  }
+}
+@keyframes grow {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes go {
+  45% {
+    translate: var(--go);
+  }
+}
+@keyframes ring {
+  20% {
+    rotate: 14deg;
+  }
+  40% {
+    rotate: -11deg;
+  }
+  60% {
+    rotate: 7deg;
+  }
+  80% {
+    rotate: -4deg;
+  }
+}
+@keyframes turn {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: var(--turn, 90deg);
+  }
+}
+@keyframes beat {
+  40% {
+    scale: 1.18;
+  }
+}
+@keyframes tilt {
+  40% {
+    rotate: -14deg;
+  }
+}
+@keyframes blink {
+  45% {
+    scale: 1 0.15;
+  }
+}

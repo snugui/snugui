@@ -1,0 +1,499 @@
+"use client"
+
+import * as React from "react"
+import { Combobox } from "@base-ui/react/combobox"
+import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
+
+import { useLocale } from "@/components/snug/locale-provider"
+import { Spinner } from "@/components/snug/spinner"
+import type { FieldOptions } from "@/components/snug/text-field"
+import { useBothRefs } from "@/components/snug/hooks/use-focus"
+import { useValue } from "@/components/snug/hooks/use-value"
+import { cn } from "cn"
+
+type SelectFieldOption = {
+  value: string
+  label: string
+  description?: string
+  /** In front of the name, e.g. a flag, a face or an icon. */
+  leading?: React.ReactNode
+  disabled?: boolean
+}
+
+type SharedProps = Omit<FieldOptions, "placeholder" | "ref"> & {
+  /** What takes the focus. `ref.current.focus()` puts the cursor there. */
+  ref?: React.Ref<HTMLButtonElement>
+  /** All of them. With `loadOptions`, only the ones that are picked already. */
+  options?: SelectFieldOption[]
+  /**
+   * For long lists on a server. Runs when the list opens and while people type.
+   * The signal tells you when nobody waits for the answer anymore.
+   */
+  loadOptions?: (
+    text: string,
+    signal: AbortSignal
+  ) => Promise<SelectFieldOption[]>
+  placeholder?: string
+  /** Shows a search box. On its own from eight options up. */
+  search?: boolean
+  /** Said when nothing matches. */
+  empty?: string
+}
+
+type SelectFieldProps = SharedProps & {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+}
+
+type MultiSelectProps = SharedProps & {
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+  /** How many can be picked. */
+  max?: number
+}
+
+/** The options you gave, or the ones your server sends. */
+function useOptions(
+  options: SelectFieldOption[],
+  load: SharedProps["loadOptions"]
+) {
+  const [text, setText] = React.useState("")
+  const [state, setState] = React.useState<"ready" | "busy" | "failed">("ready")
+  const [list, setList] = React.useState<SelectFieldOption[]>([])
+  // Every option that was ever here, so what you picked keeps its name.
+  const [known, setKnown] = React.useState<SelectFieldOption[]>([])
+  const wait = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const stop = React.useRef<AbortController>(undefined)
+  React.useEffect(
+    () => () => {
+      clearTimeout(wait.current)
+      stop.current?.abort()
+    },
+    []
+  )
+  const ask = (words: string, later = 0) => {
+    if (!load) return
+    clearTimeout(wait.current)
+    stop.current?.abort()
+    const { signal } = (stop.current = new AbortController())
+    setState("busy")
+    wait.current = setTimeout(async () => {
+      try {
+        const found = await load(words.trim(), signal)
+        if (signal.aborted) return
+        setList(found)
+        setKnown((now) => [
+          ...now.filter((one) => !found.some((two) => two.value === one.value)),
+          ...found,
+        ])
+        setState("ready")
+      } catch {
+        if (signal.aborted) return
+        setList([])
+        setState("failed")
+      }
+    }, later)
+  }
+  return {
+    text,
+    state,
+    all: load ? [...options, ...known] : options,
+    list: load ? list : options,
+    again: () => ask(text),
+    onText: (next: string) => {
+      setText(next)
+      ask(next, 250)
+    },
+    onOpen: (open: boolean) => {
+      if (open) ask("")
+      else setText("")
+    },
+  }
+}
+
+/** How options are compared, named and sent. */
+const reading = {
+  itemToStringLabel: (option: SelectFieldOption) => option.label,
+  itemToStringValue: (option: SelectFieldOption) => option.value,
+  isItemEqualToValue: (one: SelectFieldOption, two: SelectFieldOption) =>
+    one.value === two.value,
+}
+
+/** The closed field: its name, and what is picked. */
+function Box({
+  labelId,
+  label,
+  error,
+  look,
+  motion,
+  count,
+  className,
+  children,
+  ...props
+}: Pick<FieldOptions, "label" | "error" | "look" | "motion"> & {
+  labelId: string
+  count?: number
+} & React.ComponentProps<"button">) {
+  return (
+    <Combobox.Trigger
+      data-look={look}
+      data-motion={motion}
+      aria-labelledby={`${labelId} ${labelId}-value`}
+      aria-invalid={error ? true : undefined}
+      className={cn(
+        "group/pick flex w-full cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted data-popup-open:lifted motion-reduce:transition-none",
+        "data-disabled:pointer-events-none data-disabled:opacity-50",
+        error && "bg-[oklch(0.65_0.17_30/0.08)]",
+        className
+      )}
+      {...props}
+    >
+      <span className="min-w-0 flex-1">
+        <span
+          id={labelId}
+          className={cn(
+            "mb-0.5 block text-xs leading-4",
+            error ? "text-negative" : "text-muted-foreground"
+          )}
+        >
+          {error && <span className="sr-only">{label}: </span>}
+          {error ?? label}
+        </span>
+        <span
+          id={`${labelId}-value`}
+          className="flex h-7 items-center gap-2.5 text-base font-medium tracking-[-0.01em]"
+        >
+          {children}
+        </span>
+      </span>
+      <span className="flex h-7 items-center gap-2">
+        {!!count && (
+          <span
+            aria-hidden
+            className="rounded-full bg-foreground/7 px-2 text-xs leading-5 font-medium tabular-nums"
+          >
+            {count}
+          </span>
+        )}
+        <ChevronDownIcon className="size-4.5 text-muted-foreground transition-transform duration-200 group-data-popup-open/pick:rotate-180 motion-reduce:transition-none" />
+      </span>
+    </Combobox.Trigger>
+  )
+}
+
+const Placeholder = ({ children }: { children: React.ReactNode }) => (
+  <span className="truncate font-normal tracking-normal text-muted-foreground">
+    {children}
+  </span>
+)
+
+/** The open list. With `tick`, each option shows a box to tick. */
+function List({
+  labelId,
+  label,
+  search,
+  empty,
+  source,
+  tick = false,
+  isOff = (option) => !!option.disabled,
+  footer,
+}: Pick<SharedProps, "label" | "search" | "empty"> & {
+  labelId: string
+  source: ReturnType<typeof useOptions>
+  tick?: boolean
+  isOff?: (option: SelectFieldOption) => boolean
+  footer?: React.ReactNode
+}) {
+  return (
+    <Combobox.Portal>
+      <Combobox.Positioner sideOffset={8} className="z-50 outline-none">
+        <Combobox.Popup
+          aria-labelledby={labelId}
+          className="flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) min-w-56 origin-(--transform-origin) flex-col overflow-hidden rounded-[18px] floating transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none"
+        >
+          {search ? (
+            <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-foreground/7 px-4">
+              <SearchIcon
+                aria-hidden
+                className="size-4 text-muted-foreground"
+              />
+              <Combobox.Input
+                aria-label={`Search ${label}`}
+                placeholder="Search"
+                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-[15px]"
+              />
+              {source.state === "busy" && (
+                <Spinner className="text-muted-foreground" />
+              )}
+            </div>
+          ) : (
+            // Short lists have nothing to type, but the arrow keys need a home.
+            <Combobox.Input
+              aria-label={label}
+              inputMode="none"
+              readOnly
+              className="sr-only"
+            />
+          )}
+          <Combobox.Empty className="px-4 text-sm text-muted-foreground not-empty:py-6 not-empty:text-center">
+            {source.state === "failed" ? (
+              <>
+                <span className="block pb-1">It didn&apos;t load</span>
+                <button
+                  type="button"
+                  onClick={source.again}
+                  className="rounded-md font-medium text-foreground underline decoration-foreground/25 underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Try again
+                </button>
+              </>
+            ) : source.state === "busy" ? (
+              "One moment"
+            ) : (
+              empty
+            )}
+          </Combobox.Empty>
+          <Combobox.List className="min-h-0 overflow-y-auto overscroll-contain p-1.5 empty:p-0">
+            {(option: SelectFieldOption) => (
+              <Combobox.Item
+                key={option.value}
+                value={option}
+                disabled={isOff(option)}
+                className="group/option flex min-h-11 cursor-(--cursor) items-center gap-3 rounded-xl px-3 py-2 text-[15px] outline-none select-none data-highlighted:bg-foreground/6 data-disabled:cursor-default data-disabled:opacity-40"
+              >
+                {tick && (
+                  <span className="grid size-5 shrink-0 place-items-center rounded-[7px] text-primary-foreground shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_24%,transparent)] transition-colors duration-150 group-aria-selected/option:bg-primary group-aria-selected/option:shadow-none">
+                    <Combobox.ItemIndicator>
+                      <CheckIcon className="size-3.5" strokeWidth={2.75} />
+                    </Combobox.ItemIndicator>
+                  </span>
+                )}
+                {option.leading}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">
+                    {option.label}
+                  </span>
+                  {option.description && (
+                    <span className="block text-sm leading-5 text-muted-foreground">
+                      {option.description}
+                    </span>
+                  )}
+                </span>
+                {!tick && (
+                  <Combobox.ItemIndicator>
+                    <CheckIcon className="size-4" />
+                  </Combobox.ItemIndicator>
+                )}
+              </Combobox.Item>
+            )}
+          </Combobox.List>
+          {footer}
+        </Combobox.Popup>
+      </Combobox.Positioner>
+    </Combobox.Portal>
+  )
+}
+
+/** Pick one from a list, long or short. Each option can explain itself. */
+function SelectField({
+  options = [],
+  loadOptions,
+  value: given,
+  defaultValue = "",
+  onValueChange,
+  placeholder = "Pick one",
+  search = !!loadOptions || options.length >= 8,
+  empty = "Nothing by that name",
+  name,
+  disabled,
+  required,
+  label,
+  ref,
+  ...box
+}: SelectFieldProps) {
+  const labelId = React.useId()
+  const [value, setValue, root] = useValue(given, defaultValue, onValueChange)
+  const both = useBothRefs(root, ref)
+  const source = useOptions(options, loadOptions)
+  const picked = source.all.find((option) => option.value === value) ?? null
+  return (
+    <Combobox.Root
+      items={source.list}
+      value={picked}
+      onValueChange={(option) => option && setValue(option.value)}
+      {...(loadOptions && {
+        filteredItems: source.list,
+        inputValue: source.text,
+        onInputValueChange: source.onText,
+        onOpenChange: source.onOpen,
+      })}
+      {...reading}
+      autoHighlight
+      filter={search ? undefined : null}
+      name={name}
+      disabled={disabled}
+      required={required}
+    >
+      <Box
+        ref={both}
+        labelId={labelId}
+        label={label}
+        data-snug="select-field"
+        {...box}
+      >
+        {picked ? (
+          <>
+            {picked.leading}
+            <span className="truncate">{picked.label}</span>
+          </>
+        ) : (
+          <Placeholder>{placeholder}</Placeholder>
+        )}
+      </Box>
+      <List
+        labelId={labelId}
+        label={label}
+        search={search}
+        empty={empty}
+        source={source}
+      />
+    </Combobox.Root>
+  )
+}
+
+/** Pick several from a list. Search it, or take all of it at once. */
+function MultiSelect({
+  options = [],
+  loadOptions,
+  value: given,
+  defaultValue = [],
+  onValueChange,
+  placeholder = "Pick a few",
+  max = Infinity,
+  search = !!loadOptions || options.length >= 8,
+  empty = "Nothing by that name",
+  name,
+  disabled,
+  required,
+  label,
+  ref,
+  ...box
+}: MultiSelectProps) {
+  const labelId = React.useId()
+  const { locale } = useLocale()
+  const [value, setValue, root] = useValue(given, defaultValue, onValueChange)
+  const both = useBothRefs(root, ref)
+  const source = useOptions(options, loadOptions)
+  // In a long list, what you picked before is on top when you come back.
+  const [first, setFirst] = React.useState(value)
+  const { contains } = Combobox.useFilter({ sensitivity: "base" })
+
+  const picked = value
+    .map((one) => source.all.find((option) => option.value === one))
+    .filter((option) => option !== undefined)
+  const words = source.text.trim()
+  const isFirst = (option: SelectFieldOption) =>
+    Number(search && first.includes(option.value))
+  const found = source.list
+    // Your server has done this part already.
+    .filter(
+      (option) => !words || !!loadOptions || contains(option.label, words)
+    )
+    .toSorted((one, two) => isFirst(two) - isFirst(one))
+  const free = found
+    .filter((option) => !option.disabled)
+    .map((option) => option.value)
+  const withAll = [...new Set([...value, ...free])]
+  const canTakeAll =
+    // "All" would only be the ones that are here now.
+    !loadOptions &&
+    free.length > 1 &&
+    withAll.length > value.length &&
+    withAll.length <= max
+
+  return (
+    <Combobox.Root
+      multiple
+      items={source.list}
+      filteredItems={found}
+      value={picked}
+      onValueChange={(list) => setValue(list.map((option) => option.value))}
+      inputValue={source.text}
+      onInputValueChange={source.onText}
+      onOpenChange={(open) => {
+        source.onOpen(open)
+        if (open) setFirst(value)
+      }}
+      {...reading}
+      autoHighlight
+      name={name}
+      disabled={disabled}
+      required={required}
+    >
+      <Box
+        ref={both}
+        labelId={labelId}
+        label={label}
+        count={picked.length > 2 ? picked.length : undefined}
+        data-snug="multi-select"
+        {...box}
+      >
+        {picked.length ? (
+          <span className="truncate">
+            {new Intl.ListFormat(locale).format(
+              picked.map((option) => option.label)
+            )}
+          </span>
+        ) : (
+          <Placeholder>{placeholder}</Placeholder>
+        )}
+      </Box>
+      <List
+        labelId={labelId}
+        label={label}
+        search={search}
+        empty={empty}
+        source={source}
+        tick
+        isOff={(option) =>
+          !!option.disabled ||
+          (picked.length >= max && !value.includes(option.value))
+        }
+        footer={
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-t border-foreground/7 ps-4 pe-2 text-sm">
+            <span aria-live="polite" className="text-muted-foreground">
+              {max < Infinity
+                ? `${picked.length} of ${max}`
+                : picked.length
+                  ? `${picked.length} picked`
+                  : "None yet"}
+            </span>
+            {(canTakeAll || picked.length > 0) && (
+              <button
+                type="button"
+                onClick={() => setValue(canTakeAll ? withAll : [])}
+                className="h-8 rounded-[10px] px-3 font-medium transition-colors duration-150 outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-10"
+              >
+                {!canTakeAll
+                  ? "Clear"
+                  : words
+                    ? `Take these ${free.length}`
+                    : "Select all"}
+              </button>
+            )}
+          </div>
+        }
+      />
+    </Combobox.Root>
+  )
+}
+
+export {
+  MultiSelect,
+  SelectField,
+  type MultiSelectProps,
+  type SelectFieldOption,
+  type SelectFieldProps,
+}
