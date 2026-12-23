@@ -43,6 +43,8 @@ function Form<Values extends FieldValues, Sent = Values>({
     <form
       data-snug="form"
       noValidate
+      // Sent before the page is awake, a password would end up in the address.
+      method="post"
       onBlur={(event) => {
         onBlur?.(event)
         // Leaving any kind of field counts for your rules, so the modes

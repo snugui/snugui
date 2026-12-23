@@ -42,6 +42,8 @@ export function LoginForm({
       data-snug="login-form"
       ref={form}
       noValidate
+      // Sent before the page is awake, nothing ends up in the address.
+      method="post"
       className={cn("w-full max-w-sm", className)}
       onSubmit={async (event) => {
         event.preventDefault()

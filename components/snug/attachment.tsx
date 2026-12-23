@@ -192,7 +192,7 @@ function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-snug="attachment-group"
       className={cn(
-        "flex min-w-0 fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[snug=attachment]:flex-none *:data-[snug=attachment]:snap-start",
+        "relative flex min-w-0 fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[snug=attachment]:flex-none *:data-[snug=attachment]:snap-start",
         className
       )}
       {...props}

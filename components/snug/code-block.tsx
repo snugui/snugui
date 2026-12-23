@@ -157,7 +157,7 @@ function CodeBlockContent({
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
-        "min-h-0 min-w-0 fade-x scrollbar-thin overflow-auto px-5 py-4 text-start font-mono leading-relaxed outline-none group-has-data-[snug=code-block-footer]/code-block:pb-2 group-has-data-[snug=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2.5 group-data-[size=sm]/code-block:group-has-data-[snug=code-block-header]/code-block:pt-1.5 data-wrap:fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
+        "relative min-h-0 min-w-0 fade-x scrollbar-thin overflow-auto px-5 py-4 text-start font-mono leading-relaxed outline-none group-has-data-[snug=code-block-footer]/code-block:pb-2 group-has-data-[snug=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2.5 group-data-[size=sm]/code-block:group-has-data-[snug=code-block-header]/code-block:pt-1.5 data-wrap:fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
         className
       )}
       {...props}

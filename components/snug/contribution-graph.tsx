@@ -84,7 +84,7 @@ function ContributionGraph({
       </div>
       {/* On a phone it opens at the end, where the latest days are. */}
       <div
-        className="mt-5 flex [scrollbar-width:none] flex-row-reverse overflow-x-auto"
+        className="relative mt-5 flex [scrollbar-width:none] flex-row-reverse overflow-x-auto"
         role="group"
         aria-label={title}
       >

@@ -95,6 +95,8 @@ export function SignIn({
           ) : (
             <form
               noValidate
+              // Sent before the page is awake, nothing ends up in the address.
+              method="post"
               onSubmit={(event) => {
                 event.preventDefault()
                 void send()
