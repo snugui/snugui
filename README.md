@@ -1,32 +1,31 @@
+<a href="https://snugui.com"><img alt="137 free React components for Tailwind CSS. Snug UI." src=".github/pictures/banner.webp" width="100%"></a>
+
 <p align="center">
-  <a href="https://snugui.com">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/snugui/.github/main/profile/wall-dark.png">
-      <img alt="Snug UI, free React components for Tailwind CSS" src="https://raw.githubusercontent.com/snugui/.github/main/profile/wall-light.png">
-    </picture>
-  </a>
+<a href="https://snugui.com/components"><b>Try them all</b></a> &nbsp;·&nbsp;
+<a href="https://snugui.com/start">Get started</a> &nbsp;·&nbsp;
+<a href="https://snugui.com/start#ai">Use it with your AI</a> &nbsp;·&nbsp;
+<a href="https://snugui.com/compare">Compare</a>
 </p>
-
-# Snug UI, free React components for Tailwind CSS
-
-137 components, 26 blocks and 2 page templates for **React 19.2** and **Tailwind CSS 4**, built on Base UI and TypeScript. Loading, errors, empty lists, dark mode, keyboard, phones and right to left are already handled. The code goes into your project, so you can change everything.
-
-**[Try all of them live](https://snugui.com/components)** · [Get started](https://snugui.com/start) · [For AI](https://snugui.com/llms.txt) · [Compare with other kits](https://snugui.com/compare)
 
 ```bash
 npx snugui add button
 ```
 
-That's all. The first time, the styles come along. It works with Next.js, Vite and other React projects, and next to shadcn/ui. Everything is in one folder, `components/snug`, and nothing of yours changes.
+One command, and the code is yours. It works with Next.js and Vite, also next to shadcn/ui. Everything goes into `components/snug`, and nothing else of yours changes.
 
-## Why another kit?
+## They understand people
 
-- **Fields understand people.** Write “next friday” in a [date picker](https://snugui.com/components/date-picker), “2pm” in a [time picker](https://snugui.com/components/time-picker), or paste a phone number from any country.
-- **One word changes everything.** Three looks, five color themes and three levels of motion, for the whole app or one component.
-- **The states people forget are done.** Loading, errors, empty lists and very long names.
-- **Tested.** Every example runs in a browser on a phone, a tablet, in the dark and from right to left, and is checked for WCAG AA.
+<p><a href="https://snugui.com/components/date-picker"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/date-dark.webp"><img alt="Type next friday, and the date picker knows the day" src=".github/pictures/date-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components/otp-field"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/code-dark.webp"><img alt="A code field that says when a code is wrong, and when it is right" src=".github/pictures/code-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components/slide-to-confirm"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/slide-dark.webp"><img alt="Slide to pay, for what you can't take back" src=".github/pictures/slide-light.webp" width="33.33%"></picture></a></p>
 
-## Components
+Type a date the way you say it. Paste the whole message, and the field finds the code. Slide for the things you can't take back.
+
+## What is inside
+
+<p><a href="https://snugui.com/components#charts-and-stats"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/charts-dark.webp"><img alt="Charts and stats" src=".github/pictures/charts-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components#inputs"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/inputs-dark.webp"><img alt="Inputs" src=".github/pictures/inputs-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components#ai"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/ai-dark.webp"><img alt="AI" src=".github/pictures/ai-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components#selection"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/selection-dark.webp"><img alt="Selection" src=".github/pictures/selection-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components#app-components"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/app-dark.webp"><img alt="App components" src=".github/pictures/app-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components#buttons-and-tabs"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/buttons-dark.webp"><img alt="Buttons and tabs" src=".github/pictures/buttons-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components#feedback"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/feedback-dark.webp"><img alt="Feedback" src=".github/pictures/feedback-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/components#marketing"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/media-dark.webp"><img alt="Marketing" src=".github/pictures/media-light.webp" width="33.33%"></picture></a><a href="https://snugui.com/blocks"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/pictures/blocks-dark.webp"><img alt="Blocks" src=".github/pictures/blocks-light.webp" width="33.33%"></picture></a></p>
+
+<details>
+<summary><b>All 137 components</b></summary>
+<br>
 
 **Charts and stats**<br>[Stat card](https://snugui.com/components/stat-card) · [Trend badge](https://snugui.com/components/trend-badge) · [Area chart](https://snugui.com/components/area-chart) · [Bar chart](https://snugui.com/components/bar-chart) · [Donut chart](https://snugui.com/components/donut-chart) · [Line chart](https://snugui.com/components/line-chart) · [Contribution graph](https://snugui.com/components/contribution-graph) · [Custom chart](https://snugui.com/components/chart) · [Sparkline](https://snugui.com/components/sparkline) · [Animated number](https://snugui.com/components/animated-number) · [Countdown](https://snugui.com/components/countdown)
 
@@ -50,7 +49,11 @@ That's all. The first time, the styles come along. It works with Next.js, Vite a
 
 **Primitives**<br>[Accordion](https://snugui.com/components/accordion) · [Locale provider](https://snugui.com/components/locale-provider) · [Avatar](https://snugui.com/components/avatar) · [Initials avatar](https://snugui.com/components/initials-avatar) · [Avatar stack](https://snugui.com/components/avatar-stack) · [Breadcrumb](https://snugui.com/components/breadcrumb) · [Calendar](https://snugui.com/components/calendar) · [Card](https://snugui.com/components/card) · [Checkbox](https://snugui.com/components/checkbox) · [Collapsible](https://snugui.com/components/collapsible) · [Combobox](https://snugui.com/components/combobox) · [RTL direction provider](https://snugui.com/components/direction) · [Field](https://snugui.com/components/field) · [Input](https://snugui.com/components/input) · [Input group](https://snugui.com/components/input-group) · [Input OTP](https://snugui.com/components/input-otp) · [Item](https://snugui.com/components/item) · [Kbd](https://snugui.com/components/kbd) · [Label](https://snugui.com/components/label) · [Native select](https://snugui.com/components/native-select) · [Navigation menu](https://snugui.com/components/navigation-menu) · [Pagination](https://snugui.com/components/pagination) · [Radio group](https://snugui.com/components/radio-group) · [Resizable](https://snugui.com/components/resizable) · [Scroll area](https://snugui.com/components/scroll-area) · [Select](https://snugui.com/components/select) · [Separator](https://snugui.com/components/separator) · [Sidebar](https://snugui.com/components/sidebar) · [Slider](https://snugui.com/components/slider) · [Switch](https://snugui.com/components/switch) · [Table](https://snugui.com/components/table) · [Textarea](https://snugui.com/components/textarea)
 
-## Blocks
+</details>
+
+<details>
+<summary><b>All 26 blocks and 2 pages</b></summary>
+<br>
 
 **Hero sections**<br>[Text hero](https://snugui.com/blocks/hero-text) · [Split hero](https://snugui.com/blocks/hero-split)
 
@@ -80,21 +83,32 @@ That's all. The first time, the styles come along. It works with Next.js, Vite a
 
 **Productivity**<br>[Todo list](https://snugui.com/blocks/todo-list) · [Notification bell](https://snugui.com/blocks/notification-bell) · [Notification settings](https://snugui.com/blocks/notification-settings) · [Feedback widget](https://snugui.com/blocks/feedback-widget) · [Page header](https://snugui.com/blocks/page-header) · [Error state](https://snugui.com/blocks/error-state)
 
-## Page templates
+**Pages**<br>[Pricing](https://snugui.com/screens/pricing) · [Sign in](https://snugui.com/screens/sign-in)
 
-[Pricing](https://snugui.com/screens/pricing) · [Sign in](https://snugui.com/screens/sign-in)
+</details>
 
-## Let your AI use it
+## The boring half is done too
+
+- **Every state.** Loading, errors, empty lists and very long names.
+- **Every screen.** Phone, tablet and computer, light and dark, also from right to left.
+- **Every person.** Works with only a keyboard, and is checked for WCAG AA.
+- **Your look.** Three looks, five colors and three levels of motion, for the whole app or one component.
+
+All of it is opened in a real browser before a new version goes out. Built with React 19.2, Tailwind CSS 4, Base UI and TypeScript.
+
+## Let your AI build with it
 
 ```bash
 claude mcp add --transport http --scope user snug https://snugui.com/mcp
 ```
 
-Works with Claude, Cursor, Codex, Gemini and every other AI that knows MCP. [How to add it](https://snugui.com/start#ai).
+Then ask for what you need. Your AI finds the right component, reads its settings and adds the code. It works with Claude, Cursor, Codex, Gemini and every other AI that knows MCP. [See how](https://snugui.com/start#ai)
 
-## Snug Pro
+## There is more
 
-Data tables, calendars, kanban boards, a text editor, AI chat and whole pages are in [Snug Pro](https://snugui.com/#pricing). You pay once, and can try every one of them before.
+<a href="https://snugui.com/#pricing"><img alt="Snug Pro, with gantt charts, kanban boards, data tables and calendars" src=".github/pictures/pro.webp" width="100%"></a>
+
+Gantt charts, kanban boards, data tables, calendars and whole pages are in [Snug Pro](https://snugui.com/#pricing). You pay once, and you can try all of it before.
 
 ## License
 
