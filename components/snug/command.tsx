@@ -99,7 +99,8 @@ function CommandList({
     <CommandPrimitive.List
       data-snug="command-list"
       className={cn(
-        "max-h-80 scroll-py-1.5 scrollbar-none overflow-x-hidden overflow-y-auto outline-none",
+        // It grows and shrinks with what was found, and fades where more waits.
+        "h-(--cmdk-list-height) max-h-80 scroll-py-10 scrollbar-none overflow-x-hidden overflow-y-auto overscroll-contain transition-[height] duration-200 ease-snug outline-none supports-[animation-timeline:scroll()]:fade-y motion-reduce:transition-none",
         className
       )}
       {...props}

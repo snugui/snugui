@@ -3,6 +3,7 @@
 import { Button } from "@/components/snug/button"
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -22,13 +23,11 @@ export default function Example() {
         <DialogHeader>
           <DialogTitle>How we handle your data</DialogTitle>
           <DialogDescription>
-            The short version: it&apos;s yours, and we never sell it.
+            It is yours, and we never sell it.
           </DialogDescription>
         </DialogHeader>
-        <div
-          tabIndex={0}
-          className="-mx-1 grid max-h-52 gap-3 overflow-y-auto px-1 text-sm leading-6 outline-none"
-        >
+        {/* Without a height, it takes what the screen has. */}
+        <DialogBody tabIndex={0} className="grid max-h-60 gap-3 leading-6">
           <p>We keep what you put into Orbit, and nothing else about you.</p>
           <p>
             Everything is encrypted, on the way and where it is stored. Only two
@@ -46,7 +45,7 @@ export default function Example() {
             We never train AI on your data. If that ever changes, we ask you
             first.
           </p>
-        </div>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button />}>Got it</DialogClose>
         </DialogFooter>

@@ -1,6 +1,7 @@
 "use client"
 
 import { CopyIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/snug/button"
 import {
@@ -18,14 +19,21 @@ export default function Example() {
         Menu
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-48">
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={() => toast("The name can be changed now")}>
           <PencilIcon /> Rename
         </DropdownMenuItem>
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={() => toast("Copied")}>
           <CopyIcon /> Make a copy
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={() =>
+            toast("Deleted", {
+              action: { label: "Undo", onClick: () => toast("It's back") },
+            })
+          }
+        >
           <Trash2Icon /> Delete
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -47,29 +47,6 @@ function TabsBar({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** Marks the edges where more tabs are hidden, so they can fade out. */
-function useHiddenEdges() {
-  const ref = React.useRef<HTMLDivElement>(null)
-  React.useEffect(() => {
-    const list = ref.current
-    if (!list) return
-    const update = () => {
-      const left = Math.abs(list.scrollLeft)
-      const rest = list.scrollWidth - list.clientWidth - left
-      list.toggleAttribute("data-more-start", left > 1)
-      list.toggleAttribute("data-more-end", rest > 1)
-    }
-    const observer = new ResizeObserver(update)
-    observer.observe(list)
-    list.addEventListener("scroll", update, { passive: true })
-    return () => {
-      observer.disconnect()
-      list.removeEventListener("scroll", update)
-    }
-  }, [])
-  return ref
-}
-
 /**
  * One component, two looks:
  * "line" switches between sections of a page.
@@ -80,7 +57,6 @@ function TabsList({
   variant = "line",
   activateOnFocus = true,
   children,
-  ref,
   look,
   motion,
   ...props
@@ -88,23 +64,19 @@ function TabsList({
   look?: Look
   motion?: Motion
 }) {
-  const listRef = useHiddenEdges()
-  React.useImperativeHandle(ref, () => listRef.current!)
   return (
     <TabsPrimitive.List
-      ref={listRef}
       data-snug="tabs-list"
       data-look={look}
       data-motion={motion}
       data-variant={variant}
       activateOnFocus={activateOnFocus}
       className={cn(
-        "group/tabs-list relative isolate inline-flex max-w-full min-w-0 [scrollbar-width:none] overflow-x-auto text-muted-foreground",
+        "group/tabs-list relative isolate inline-flex max-w-full min-w-0 fade-x [scrollbar-width:none] overflow-x-auto text-muted-foreground rtl:[--fade-to:to_left]",
         variant === "line" &&
           "gap-1 self-stretch text-sm not-in-data-[snug=tabs-bar]:w-full not-in-data-[snug=tabs-bar]:shadow-[inset_0_-1px_0_color-mix(in_oklab,var(--foreground)_8%,transparent)]",
         variant === "segmented" &&
           "w-fit rounded-[10px] segments p-0.5 text-xs group-data-vertical/tabs:flex-col",
-        "[--fade-end:0px] [--fade-start:0px] data-more-end:mask-[linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] data-more-end:[--fade-end:2.5rem] data-more-start:mask-[linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] data-more-start:[--fade-start:2.5rem]",
         className
       )}
       {...props}
@@ -161,7 +133,10 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-snug="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn(
+        "flex-1 rounded-lg text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className
+      )}
       {...props}
     />
   )

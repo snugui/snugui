@@ -3,11 +3,17 @@
 import * as React from "react"
 import { ChevronDownIcon } from "lucide-react"
 
-import { FieldBox, inputProps, inputStyle } from "@/components/snug/field-box"
+import {
+  FieldBox,
+  inputProps,
+  inputStyle,
+  useUnread,
+} from "@/components/snug/field-box"
 import type { FieldOptions } from "@/components/snug/text-field"
 import {
   countries,
   countryOf,
+  dropHome,
   groupPhone,
   splitPhone,
 } from "@/components/snug/lib/phone"
@@ -55,6 +61,8 @@ function PhoneInput({
   const [picked, setPicked] = React.useState<string>()
   // What starts with a plus, until it says which country it is.
   const [plus, setPlus] = React.useState<string>()
+  // The 0 people write in front at home. It goes once they leave.
+  const [home, setHome] = React.useState("")
   const [value, setValue, root] = useValue(
     given,
     defaultValue,
@@ -62,20 +70,20 @@ function PhoneInput({
     () => {
       setPicked(undefined)
       setPlus(undefined)
+      setHome("")
     },
     true
   )
   const [left, setLeft] = React.useState(false)
   const parts = splitPhone(value, picked ?? country)
   const place = parts.country
-  const short = left && parts.digits !== "" && parts.digits.length < place.least
-  const problem =
-    error ??
-    (left && plus
-      ? "This country code doesn't exist"
-      : short
-        ? "A few numbers are missing"
-        : undefined)
+  const wrong = plus
+    ? "This country code doesn't exist"
+    : parts.digits && parts.digits.length < place.least
+      ? "A few numbers are missing"
+      : undefined
+  useUnread(inputId, wrong)
+  const problem = error ?? (left ? wrong : undefined)
   const write = (code: string, digits: string) =>
     setValue(digits ? `+${code}${digits}` : "")
 
@@ -93,7 +101,6 @@ function PhoneInput({
   return (
     <FieldBox
       ref={root}
-      data-snug="phone-input"
       label={label}
       inputId={inputId}
       error={problem}
@@ -139,28 +146,39 @@ function PhoneInput({
           type="tel"
           autoComplete="tel"
           placeholder={placeholder ?? groupPhone(place.example, place.groups)}
-          value={plus ?? groupPhone(parts.digits, place.groups)}
+          value={plus ?? home + groupPhone(parts.digits, place.groups)}
           onFocus={() => setLeft(false)}
-          onBlur={() => setLeft(true)}
+          onBlur={() => {
+            setLeft(true)
+            setHome("")
+          }}
           onChange={(event) => {
             const text = event.target.value
-            if (/^\s*(\+|00)/.test(text)) {
-              const digits = text.replace(/^\s*00/, "").replace(/\D/g, "")
+            if (/^[^\d+]*(\+|00)/.test(text)) {
+              const digits = text.replace(/^\D*00/, "").replace(/\D/g, "")
               const found = countryOf(digits, place)
               setPlus(found ? undefined : text)
+              setHome("")
               if (!found) return setValue("")
               setPicked(found.id)
-              return write(found.code, digits.slice(found.code.length))
+              const rest = digits.slice(found.code.length)
+              return write(found.code, dropHome(rest, found))
             }
             setPlus(undefined)
-            const digits = text.replace(/\D/g, "").slice(0, 14)
+            const typed = text.replace(/\D/g, "").slice(0, 15)
+            const digits = dropHome(typed, place)
+            const front = typed.slice(0, typed.length - digits.length)
+            setHome(front)
             const { selectionStart } = event.target
             const before = text.slice(0, selectionStart ?? 0).replace(/\D/g, "")
             // When React writes the spaces, the cursor jumps to the end. So in
             // the middle of a number they are written here, and it stays.
-            if (before.length < digits.length) {
-              const at = groupPhone(before, place.groups).length
-              event.target.value = groupPhone(digits, place.groups)
+            if (before.length < typed.length) {
+              const group = (some: string) =>
+                some.slice(0, front.length) +
+                groupPhone(some.slice(front.length), place.groups)
+              const at = group(before).length
+              event.target.value = group(typed)
               event.target.setSelectionRange(at, at)
             }
             write(place.code, digits)

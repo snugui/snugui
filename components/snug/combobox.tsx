@@ -14,7 +14,7 @@ import {
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
 import type { Look } from "@/components/snug/lib/look"
 import { useResetKey } from "@/components/snug/hooks/use-value"
-import type { Motion } from "@/components/snug/lib/motion"
+import { opens, type Motion } from "@/components/snug/lib/motion"
 
 function Combobox<Value, Multiple extends boolean | undefined = false>(
   props: ComboboxPrimitive.Root.Props<Value, Multiple>
@@ -56,10 +56,10 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
       data-snug="combobox-clear"
       aria-label="Clear"
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
-      className={cn(className)}
+      className={className}
       {...props}
     >
-      <XIcon className="pointer-events-none" />
+      <XIcon />
     </ComboboxPrimitive.Clear>
   )
 }
@@ -76,7 +76,10 @@ function ComboboxInput({
   showClear?: boolean
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    // The list hangs on the whole field, and not only on the words in it.
+    <ComboboxPrimitive.InputGroup
+      render={<InputGroup className={cn("w-auto", className)} />}
+    >
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
         {...props}
@@ -96,7 +99,7 @@ function ComboboxInput({
         {showClear && <ComboboxClear disabled={disabled} />}
       </InputGroupAddon>
       {children}
-    </InputGroup>
+    </ComboboxPrimitive.InputGroup>
   )
 }
 
@@ -126,9 +129,9 @@ function ComboboxContent({
       >
         <ComboboxPrimitive.Popup
           data-snug="combobox-content"
-          data-chips={!!anchor}
           className={cn(
-            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-2xl floating text-popover-foreground duration-150 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[snug=input-group]:m-1 *:data-[snug=input-group]:mb-0 *:data-[snug=input-group]:h-8 *:data-[snug=input-group]:border-input/30 *:data-[snug=input-group]:bg-input/30 *:data-[snug=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-97 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            opens,
+            "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) overflow-hidden rounded-2xl floating text-popover-foreground *:data-[snug=input-group]:m-1 *:data-[snug=input-group]:mb-0 *:data-[snug=input-group]:h-8 *:data-[snug=input-group]:border-input/30 *:data-[snug=input-group]:bg-input/30 *:data-[snug=input-group]:shadow-none",
             className
           )}
           data-motion={motion}
@@ -182,7 +185,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
   return (
     <ComboboxPrimitive.Group
       data-snug="combobox-group"
-      className={cn(className)}
+      className={className}
       {...props}
     />
   )
@@ -212,7 +215,7 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
     <ComboboxPrimitive.Empty
       data-snug="combobox-empty"
       className={cn(
-        "hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/combobox-content:flex",
+        "hidden w-full justify-center py-3.5 text-center text-sm text-muted-foreground group-data-empty/combobox-content:flex",
         className
       )}
       {...props}
@@ -246,7 +249,7 @@ function ComboboxChips({
       data-look={look}
       data-motion={motion}
       className={cn(
-        "has-aria-invalid:bg-negative-fill/10 flex min-h-9 flex-wrap items-center gap-1 rounded-[10px] well px-2.5 py-1 text-sm transition-[background-color,box-shadow] focus-within:lifted has-data-[snug=combobox-chip]:px-1",
+        "flex min-h-9 flex-wrap items-center gap-1 rounded-[10px] well px-2.5 py-1 text-sm transition-[background-color,box-shadow] focus-within:lifted has-aria-invalid:bg-[oklch(0.65_0.17_30/0.1)] has-data-[snug=combobox-chip]:px-1",
         className
       )}
       {...props}
@@ -266,7 +269,7 @@ function ComboboxChip({
     <ComboboxPrimitive.Chip
       data-snug="combobox-chip"
       className={cn(
-        "flex h-6.5 w-fit items-center justify-center gap-1 rounded-[7px] bg-foreground/8 px-2 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[snug=combobox-chip-remove]:pe-0",
+        "flex h-6.5 w-fit items-center justify-center gap-1 rounded-[7px] bg-foreground/8 px-2 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:opacity-50 has-data-[snug=combobox-chip-remove]:pe-0",
         className
       )}
       {...props}

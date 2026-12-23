@@ -47,7 +47,8 @@ function SortableHead({
           className={cn(
             "size-3 transition-opacity",
             // Right-aligned titles keep the arrow outside, so they still line up.
-            right && "absolute start-full ms-1",
+            // It fits in the space of the cell, or the table would scroll.
+            right && "absolute start-full",
             !order &&
               "opacity-0 group-hover/sort:opacity-50 group-focus-visible/sort:opacity-50"
           )}

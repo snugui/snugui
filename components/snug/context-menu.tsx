@@ -4,7 +4,7 @@ import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 import { cn } from "cn"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
-import type { Motion } from "@/components/snug/lib/motion"
+import { opens, type Motion } from "@/components/snug/lib/motion"
 
 function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
   return <ContextMenuPrimitive.Root data-snug="context-menu" {...props} />
@@ -54,7 +54,8 @@ function ContextMenuContent({
         <ContextMenuPrimitive.Popup
           data-snug="context-menu-content"
           className={cn(
-            "z-50 max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-2xl floating p-1.5 text-popover-foreground duration-150 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-97 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            opens,
+            "z-50 max-h-(--available-height) max-w-(--available-width) min-w-36 overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl floating p-1.5 text-popover-foreground outline-none",
             className
           )}
           data-motion={motion}
@@ -150,7 +151,6 @@ function ContextMenuSubContent({
   return (
     <ContextMenuContent
       data-snug="context-menu-sub-content"
-      className="shadow-lg"
       side="inline-end"
       {...props}
     />

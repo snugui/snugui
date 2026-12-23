@@ -36,8 +36,10 @@ type PromptInputProps = {
   onStop?: () => void
   /** Goes on the left under the words, e.g. a button to add files. */
   tools?: React.ReactNode
-  /** Files that go along, above the words. */
+  /** Files that go along, above the words. They can also go without words. */
   attachments?: React.ReactNode
+  /** Files that were pasted or dropped on it. Show them in `attachments`. */
+  onFiles?: (files: File[]) => void
   /** Ways to begin. They go away once someone starts writing. */
   ideas?: string[]
   disabled?: boolean
@@ -71,6 +73,7 @@ function PromptInput({
   onStop,
   tools,
   attachments,
+  onFiles,
   ideas = [],
   disabled,
   id,
@@ -89,7 +92,16 @@ function PromptInput({
   const helps = mentions.length + commands.length > 0
   // The list opens where there is room for it.
   const [below, setBelow] = React.useState(false)
-  const ready = value.trim() !== "" && !busy && !disabled
+  // An empty list of files is nothing to show, and nothing to send.
+  const hasFiles = React.Children.toArray(attachments).length > 0
+  const ready = (value.trim() !== "" || hasFiles) && !busy && !disabled
+  // Files are held over it.
+  const [over, setOver] = React.useState(false)
+  const takeFiles = (event: React.SyntheticEvent, data: DataTransfer) => {
+    if (!onFiles || disabled || !data.files.length) return
+    event.preventDefault()
+    onFiles([...data.files])
+  }
   const send = () => {
     if (!ready) return
     onSend(
@@ -120,12 +132,29 @@ function PromptInput({
           event.preventDefault()
           send()
         }}
+        {...(onFiles && {
+          onDragOver: (event: React.DragEvent) => {
+            if (disabled || !event.dataTransfer.types.includes("Files")) return
+            event.preventDefault()
+            setOver(true)
+          },
+          onDragLeave: (event: React.DragEvent) => {
+            const to = event.relatedTarget
+            if (to instanceof Node && event.currentTarget.contains(to)) return
+            setOver(false)
+          },
+          onDrop: (event: React.DragEvent) => {
+            setOver(false)
+            takeFiles(event, event.dataTransfer)
+          },
+        })}
         className={cn(
           "relative surface rounded-3xl transition-shadow duration-200 focus-within:lifted motion-reduce:transition-none",
+          over && "outline-2 outline-ring",
           disabled && "opacity-50"
         )}
       >
-        {attachments && (
+        {hasFiles && (
           <div className="flex flex-wrap gap-2 px-4 pt-4">{attachments}</div>
         )}
         {found.length > 0 && (
@@ -196,17 +225,26 @@ function PromptInput({
             value={value}
             rows={1}
             disabled={disabled}
+            enterKeyHint="send"
+            onPaste={(event) => {
+              // A table from Excel comes with a picture of it. Take the words.
+              if (event.clipboardData.getData("text/plain")) return
+              takeFiles(event, event.clipboardData)
+            }}
             onFocus={() =>
               setBelow((box.current?.getBoundingClientRect().top ?? 999) < 280)
             }
             onKeyDown={(event) => {
               if (helps) mention.field.onKeyDown(event)
               // Enter also picks a word in some languages. Don't send then.
+              // Safari says so only with the number 229.
+              const { isComposing, keyCode } = event.nativeEvent
               if (
                 event.key === "Enter" &&
                 !event.shiftKey &&
                 !event.defaultPrevented &&
-                !event.nativeEvent.isComposing
+                !isComposing &&
+                keyCode !== 229
               ) {
                 event.preventDefault()
                 send()

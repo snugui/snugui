@@ -13,20 +13,28 @@ export const defaultLocale: LocaleSettings = {
 
 export const isEnglish = (locale: string) => /^en\b/i.test(locale)
 
+/** Making one of these is slow, and a calendar asks for hundreds. */
+const kept = new Map<string, Intl.DateTimeFormat>()
+function dateFormat(locale: string, options: Intl.DateTimeFormatOptions) {
+  const name = locale + JSON.stringify(options)
+  const found = kept.get(name) ?? new Intl.DateTimeFormat(locale, options)
+  kept.set(name, found)
+  return found
+}
+
 /** Days are kept in UTC, so nobody gets the day before. */
 export const formatDay = (
   date: Date,
   options: Intl.DateTimeFormatOptions,
   locale: string
-) =>
-  new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(date)
+) => dateFormat(locale, { ...options, timeZone: "UTC" }).format(date)
 
 /** The same for dates in the time zone of the reader. */
 export const formatDate = (
   date: Date,
   options: Intl.DateTimeFormatOptions,
   locale: string
-) => new Intl.DateTimeFormat(locale, options).format(date)
+) => dateFormat(locale, options).format(date)
 
 /** The sign of a currency, and if it goes in front: "$48" but "48 €". */
 export function currencySign(locale: string, currency: string) {

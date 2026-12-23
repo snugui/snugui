@@ -34,7 +34,10 @@ type SharedProps = Omit<FieldOptions, "placeholder" | "ref"> & {
     signal: AbortSignal
   ) => Promise<SelectFieldOption[]>
   placeholder?: string
-  /** Shows a search box. On its own from eight options up. */
+  /**
+   * Shows a search box right away. On its own from eight options up. A shorter
+   * list shows it once people type.
+   */
   search?: boolean
   /** Said when nothing matches. */
   empty?: string
@@ -64,6 +67,7 @@ function useOptions(
   const [list, setList] = React.useState<SelectFieldOption[]>([])
   // Every option that was ever here, so what you picked keeps its name.
   const [known, setKnown] = React.useState<SelectFieldOption[]>([])
+  const { contains, startsWith } = Combobox.useFilter({ sensitivity: "base" })
   const wait = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const stop = React.useRef<AbortController>(undefined)
   React.useEffect(
@@ -96,11 +100,28 @@ function useOptions(
       }
     }, later)
   }
+  /** Names that start with it are first, then the ones that only have it. */
+  const find = (words: string) =>
+    options
+      .map((option) => {
+        const { label, description = "" } = option
+        const score = startsWith(label, words)
+          ? 3
+          : contains(label, words)
+            ? 2
+            : Number(contains(description, words))
+        return { option, score }
+      })
+      .filter(({ score }) => score > 0)
+      .toSorted((one, two) => two.score - one.score)
+      .map(({ option }) => option)
+  const words = text.trim()
   return {
     text,
     state,
     all: load ? [...options, ...known] : options,
-    list: load ? list : options,
+    // Your server has done this part already.
+    found: load ? list : words ? find(words) : options,
     again: () => ask(text),
     onText: (next: string) => {
       setText(next)
@@ -143,9 +164,10 @@ function Box({
       aria-labelledby={`${labelId} ${labelId}-value`}
       aria-invalid={error ? true : undefined}
       className={cn(
-        "group/pick flex w-full cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted data-popup-open:lifted motion-reduce:transition-none",
+        "group/pick flex w-full min-w-0 cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted data-popup-open:lifted motion-reduce:transition-none",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
-        error && "bg-[oklch(0.65_0.17_30/0.08)]",
+        error &&
+          "animate-[no_calc(360ms*var(--lively))_ease-in-out] bg-[oklch(0.65_0.17_30/0.08)] dark:bg-[oklch(0.65_0.17_30/0.16)]",
         className
       )}
       {...props}
@@ -213,30 +235,34 @@ function List({
           aria-labelledby={labelId}
           className="flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) min-w-56 origin-(--transform-origin) flex-col overflow-hidden rounded-[18px] floating transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none"
         >
-          {search ? (
-            <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-foreground/7 px-4">
-              <SearchIcon
-                aria-hidden
-                className="size-4 text-muted-foreground"
-              />
-              <Combobox.Input
-                aria-label={`Search ${label}`}
-                placeholder="Search"
-                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-[15px]"
-              />
-              {source.state === "busy" && (
-                <Spinner className="text-muted-foreground" />
-              )}
-            </div>
-          ) : (
-            // Short lists have nothing to type, but the arrow keys need a home.
+          {/* A short list hides it until you type. The keys live in here. */}
+          <div
+            className={cn(
+              "flex h-12 shrink-0 items-center gap-2.5 border-b border-foreground/7 px-4",
+              !search && !source.text && "sr-only"
+            )}
+          >
+            <SearchIcon aria-hidden className="size-4 text-muted-foreground" />
             <Combobox.Input
-              aria-label={label}
-              inputMode="none"
-              readOnly
-              className="sr-only"
+              aria-label={`Search ${label}`}
+              placeholder="Search"
+              // A phone brings its keyboard only when there is a lot to search.
+              inputMode={search ? undefined : "none"}
+              onKeyDown={(event) => {
+                // Without a search box, the space bar picks, like in any select.
+                if (event.key !== " " || search || source.text) return
+                event.preventDefault()
+                event.currentTarget
+                  .closest("[role=dialog]")
+                  ?.querySelector<HTMLElement>("[data-highlighted]")
+                  ?.click()
+              }}
+              className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-[15px]"
             />
-          )}
+            {source.state === "busy" && (
+              <Spinner className="text-muted-foreground" />
+            )}
+          </div>
           <Combobox.Empty className="px-4 text-sm text-muted-foreground not-empty:py-6 not-empty:text-center">
             {source.state === "failed" ? (
               <>
@@ -251,8 +277,10 @@ function List({
               </>
             ) : source.state === "busy" ? (
               "One moment"
-            ) : (
+            ) : source.text ? (
               empty
+            ) : (
+              "Nothing here yet"
             )}
           </Combobox.Empty>
           <Combobox.List className="min-h-0 overflow-y-auto overscroll-contain p-1.5 empty:p-0">
@@ -320,18 +348,15 @@ function SelectField({
   const picked = source.all.find((option) => option.value === value) ?? null
   return (
     <Combobox.Root
-      items={source.list}
+      items={loadOptions ? source.found : options}
+      filteredItems={source.found}
       value={picked}
       onValueChange={(option) => option && setValue(option.value)}
-      {...(loadOptions && {
-        filteredItems: source.list,
-        inputValue: source.text,
-        onInputValueChange: source.onText,
-        onOpenChange: source.onOpen,
-      })}
+      inputValue={source.text}
+      onInputValueChange={source.onText}
+      onOpenChange={source.onOpen}
       {...reading}
       autoHighlight
-      filter={search ? undefined : null}
       name={name}
       disabled={disabled}
       required={required}
@@ -388,20 +413,13 @@ function MultiSelect({
   const source = useOptions(options, loadOptions)
   // In a long list, what you picked before is on top when you come back.
   const [first, setFirst] = React.useState(value)
-  const { contains } = Combobox.useFilter({ sensitivity: "base" })
 
   const picked = value
     .map((one) => source.all.find((option) => option.value === one))
     .filter((option) => option !== undefined)
-  const words = source.text.trim()
   const isFirst = (option: SelectFieldOption) =>
     Number(search && first.includes(option.value))
-  const found = source.list
-    // Your server has done this part already.
-    .filter(
-      (option) => !words || !!loadOptions || contains(option.label, words)
-    )
-    .toSorted((one, two) => isFirst(two) - isFirst(one))
+  const found = source.found.toSorted((one, two) => isFirst(two) - isFirst(one))
   const free = found
     .filter((option) => !option.disabled)
     .map((option) => option.value)
@@ -416,7 +434,7 @@ function MultiSelect({
   return (
     <Combobox.Root
       multiple
-      items={source.list}
+      items={loadOptions ? source.found : options}
       filteredItems={found}
       value={picked}
       onValueChange={(list) => setValue(list.map((option) => option.value))}
@@ -478,7 +496,7 @@ function MultiSelect({
               >
                 {!canTakeAll
                   ? "Clear"
-                  : words
+                  : source.text.trim()
                     ? `Take these ${free.length}`
                     : "Select all"}
               </button>

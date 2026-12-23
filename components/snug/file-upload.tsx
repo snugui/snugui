@@ -5,6 +5,8 @@ import { CheckIcon, RotateCwIcon, UploadIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/snug/button"
 import { useBothRefs } from "@/components/snug/hooks/use-focus"
+import { useGlide } from "@/components/snug/hooks/use-glide"
+import { useFormReset } from "@/components/snug/hooks/use-value"
 import type { Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 import { cn } from "cn"
@@ -38,6 +40,7 @@ type FileUploadProps = {
   accept?: string
   /** In bytes. */
   maxSize?: number
+  /** With 1, a new file takes the place of the one before. */
   maxFiles?: number
   disabled?: boolean
   /** Goes on what takes the focus, for a label of your own. */
@@ -129,6 +132,7 @@ function FileUpload({
   const [files, setFiles] = React.useState<UploadedFile[]>([])
   const [over, setOver] = React.useState(0)
   const [tooMany, setTooMany] = React.useState(false)
+  const rows = useGlide<HTMLUListElement>()
   const stops = React.useRef(new Map<string, AbortController>())
   const count = React.useRef(0)
   const latest = React.useRef<UploadedFile[]>([])
@@ -150,11 +154,18 @@ function FileUpload({
       )
     )
 
-  // Stop what is still on its way when the box goes away.
-  React.useEffect(() => {
-    const all = stops.current
-    return () => all.forEach((stop) => stop.abort())
+  /** Stops what is still on its way. */
+  const stopAll = React.useCallback(() => {
+    stops.current.forEach((stop) => stop.abort())
+    stops.current.clear()
   }, [])
+  React.useEffect(() => stopAll, [stopAll])
+  const clear = () => {
+    stopAll()
+    setTooMany(false)
+    change([])
+  }
+  const root = useFormReset(clear)
 
   const send = async (item: UploadedFile) => {
     const stop = new AbortController()
@@ -183,6 +194,7 @@ function FileUpload({
 
   const add = (list: FileList | null) => {
     if (!list?.length || disabled) return
+    if (maxFiles === 1) clear()
     const room = maxFiles - latest.current.length
     setTooMany(list.length > room)
     const added = Array.from(list)
@@ -217,6 +229,7 @@ function FileUpload({
 
   return (
     <div
+      ref={root}
       data-snug="file-upload"
       data-look={look}
       data-motion={motion}
@@ -238,6 +251,8 @@ function FileUpload({
           setOver(0)
           add(event.dataTransfer.files)
         }}
+        // A screenshot is often only copied, and never saved.
+        onPaste={(event) => add(event.clipboardData.files)}
         className={cn(
           "relative flex items-center gap-4 rounded-[18px] px-5 py-5 transition-[background-color,box-shadow] duration-200 ease-out has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring motion-reduce:transition-none",
           over
@@ -292,15 +307,20 @@ function FileUpload({
             aria-live="polite"
             className="mt-0.5 block text-sm leading-5 text-muted-foreground"
           >
-            {tooMany ? `Only ${plural(maxFiles)} fit here` : description}
+            {tooMany ? `No more than ${plural(maxFiles)}` : description}
           </span>
         </span>
       </div>
+      <span role="status" className="sr-only">
+        {files.length > 0 &&
+          `${files.filter((one) => one.state === "done").length} of ${plural(files.length)} added`}
+      </span>
       {files.length > 0 && (
-        <ul className="mt-2 grid gap-1.5" aria-label="Files">
+        <ul ref={rows} className="mt-2 grid gap-1.5" aria-label="Files">
           {files.map((item) => (
             <li
               key={item.id}
+              data-glide={item.id}
               className={cn(
                 "relative flex min-h-14 items-center gap-3 overflow-hidden rounded-2xl p-2 pe-2.5",
                 item.state === "failed"

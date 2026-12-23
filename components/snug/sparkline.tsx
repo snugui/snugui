@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { drawPath, sampleCurve } from "@/components/snug/lib/chart"
+import { smoothPath } from "@/components/snug/lib/chart"
 import { cn } from "cn"
 import type { Motion } from "@/components/snug/lib/motion"
 
@@ -10,6 +10,8 @@ type SparklineProps = Omit<React.ComponentProps<"svg">, "values"> & {
   label: string
   /** Colors it by where it went. Leave it out for a line that takes no side. */
   tone?: "good" | "bad"
+  /** How lively it is. The nearest setting wins. */
+  motion?: Motion
 }
 
 /** A line as small as a word. For tables, lists and sentences. */
@@ -20,16 +22,11 @@ function Sparkline({
   className,
   motion,
   ...props
-}: SparklineProps & {
-  /** How lively it is. The nearest setting wins. */ motion?: Motion
-}) {
+}: SparklineProps) {
   const low = Math.min(...values)
   const range = Math.max(...values) - low
-  const smooth = sampleCurve(values, 40)
   const at = (value: number) => (range ? 20 - ((value - low) / range) * 16 : 12)
-  const line = drawPath(
-    smooth.map((value, index) => [2 + (index / 39) * 60, at(value)])
-  )
+  const step = 60 / Math.max(1, values.length - 1)
   return (
     <svg
       data-snug="sparkline"
@@ -47,7 +44,7 @@ function Sparkline({
     >
       {values.length > 1 && (
         <path
-          d={line}
+          d={smoothPath(values, (index) => 2 + index * step, at)}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.75"

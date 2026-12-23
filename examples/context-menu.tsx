@@ -1,6 +1,7 @@
 "use client"
 
 import { CopyIcon, PencilIcon } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   ContextMenu,
@@ -16,10 +17,10 @@ export default function Example() {
         Right-click here, or press and hold
       </ContextMenuTrigger>
       <ContextMenuContent className="w-48">
-        <ContextMenuItem>
+        <ContextMenuItem onClick={() => toast("The name can be changed now")}>
           <PencilIcon /> Rename
         </ContextMenuItem>
-        <ContextMenuItem>
+        <ContextMenuItem onClick={() => toast("Copied")}>
           <CopyIcon /> Make a copy
         </ContextMenuItem>
       </ContextMenuContent>

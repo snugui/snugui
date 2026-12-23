@@ -11,6 +11,15 @@ export type Country = {
 
 /** The ones we know well. This only checks the length, not the number. */
 const known: Country[] = [
+  // Shares its code with Canada. A number that fits both is more often from here.
+  {
+    id: "US",
+    name: "United States",
+    code: "1",
+    groups: [3, 3, 4],
+    least: 10,
+    example: "2015550123",
+  },
   {
     id: "AU",
     name: "Australia",
@@ -163,14 +172,6 @@ const known: Country[] = [
     least: 9,
     example: "7400123456",
   },
-  {
-    id: "US",
-    name: "United States",
-    code: "1",
-    groups: [3, 3, 4],
-    least: 10,
-    example: "2015550123",
-  },
 ]
 
 /** All others, with their code. When two share one, the larger goes first. */
@@ -219,8 +220,22 @@ export function groupPhone(digits: string, groups: number[]) {
     at += size
   }
   if (at < digits.length) parts.push(digits.slice(at))
+  // "101 234 5678", and not a lonely 8 at the end.
+  if (digits.length === 10 && parts.length === 4)
+    parts.splice(2, 2, digits.slice(6))
   return parts.join(" ")
 }
+
+/** Here the 0 in front is a part of the number, also from abroad. */
+const keepsZero = ["IT", "SM", "VA", "CI", "GA", "CG"]
+
+/** At home people write "07400 …" or "1 415 …". With the country, that goes. */
+export const dropHome = (digits: string, { id, code }: Country) =>
+  code === "1"
+    ? digits.replace(/^1/, "")
+    : keepsZero.includes(id)
+      ? digits
+      : digits.replace(/^0+/, "")
 
 /** "+351912…" becomes Portugal and the rest. */
 export function splitPhone(value: string, preferred: string) {

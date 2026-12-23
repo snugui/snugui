@@ -92,6 +92,23 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * The part that scrolls when there is more than fits. The title and the buttons
+ * around it stay in view.
+ */
+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-snug="sheet-body"
+      className={cn(
+        "-my-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2 outline-none supports-[animation-timeline:scroll()]:fade-y",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -134,6 +151,7 @@ export {
   SheetClose,
   SheetContent,
   SheetHeader,
+  SheetBody,
   SheetFooter,
   SheetTitle,
   SheetDescription,

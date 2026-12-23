@@ -3,12 +3,11 @@ import {
   addMonths,
   addYears,
   differenceInCalendarDays,
-  format,
   isValid,
   parseISO,
 } from "date-fns"
 
-import { formatDay, isEnglish } from "@/components/snug/lib/locale"
+import { isEnglish } from "@/components/snug/lib/locale"
 import { toClock } from "@/components/snug/lib/parse-time"
 
 /** A plan. Its day and time are what the clock on the wall says: no zones. */
@@ -59,7 +58,11 @@ export type PlacedEvent = {
   endsHere: boolean
 }
 
-export const iso = (date: Date) => format(date, "yyyy-MM-dd")
+const two = (number: number) => String(number).padStart(2, "0")
+
+/** "2026-06-12". The one of date-fns brings eight kilobytes of words along. */
+export const iso = (date: Date) =>
+  `${String(date.getFullYear()).padStart(4, "0")}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 
 /** "14:30" is 870 minutes after midnight. */
 export const minutes = (time: string) => {
@@ -67,17 +70,25 @@ export const minutes = (time: string) => {
   return hour! * 60 + (minute || 0)
 }
 
+// Making one is slow, and a full month writes hundreds of times.
+const clocks = new Map<string, Intl.DateTimeFormat>()
+const clockOf = (locale: string) => {
+  const known = clocks.get(locale)
+  if (known) return known
+  const made = new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  })
+  clocks.set(locale, made)
+  return made
+}
+
 /** "2 pm", "2:30 pm". Places with a 24 hour clock get "14:30". */
 export const sayTime = (total: number, locale = "en-US") => {
-  const { hour12 } = new Intl.DateTimeFormat(locale, {
-    hour: "numeric",
-  }).resolvedOptions()
-  if (!isEnglish(locale) || !hour12)
-    return formatDay(
-      new Date(total * 60_000),
-      { hour: "numeric", minute: "2-digit" },
-      locale
-    )
+  const written = clockOf(locale)
+  if (!isEnglish(locale) || !written.resolvedOptions().hour12)
+    return written.format(new Date(total * 60_000))
   const hour = Math.floor(total / 60) % 24
   const minute = Math.round(total % 60)
   const clock = `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""}`
@@ -245,6 +256,18 @@ export function movePlan(
   if (length !== event.length) next.length = length
   return next
 }
+
+/**
+ * A new plan where a free hour was pressed. It starts on the half hour before
+ * and takes at least one step, until its lower edge is pulled.
+ */
+export const startPlan = (day: string, minute: number): CalendarEvent => ({
+  id: "",
+  title: "",
+  day,
+  time: toClock(Math.floor(minute / 30) * 30),
+  length: STEP,
+})
 
 /** Plans land on the quarter of an hour. */
 const STEP = 15

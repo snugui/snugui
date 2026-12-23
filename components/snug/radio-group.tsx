@@ -32,7 +32,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
     <RadioPrimitive.Root
       data-snug="radio-group-item"
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-5 shrink-0 rounded-full bg-foreground/[0.045] shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_24%,transparent)] transition-[background-color,box-shadow] duration-150 outline-none after:absolute after:-inset-2.5 hover:shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_42%,transparent)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-45 aria-invalid:shadow-[inset_0_0_0_1.5px_var(--negative-fill)] motion-reduce:transition-none data-checked:bg-primary data-checked:shadow-none",
+        "group/radio-group-item peer relative flex aspect-square size-5 shrink-0 rounded-full bg-foreground/[0.045] shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_24%,transparent)] transition-[background-color,box-shadow] duration-150 outline-none after:absolute after:-inset-2.5 hover:shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_42%,transparent)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:shadow-[inset_0_0_0_1.5px_var(--negative-fill)] motion-reduce:transition-none data-checked:bg-primary data-checked:shadow-none data-disabled:pointer-events-none data-disabled:opacity-45",
         className
       )}
       {...props}

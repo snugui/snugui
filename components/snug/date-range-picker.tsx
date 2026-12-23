@@ -3,7 +3,6 @@
 import * as React from "react"
 import { format, parseISO } from "date-fns"
 import { CalendarIcon } from "lucide-react"
-import type { DateRange } from "react-day-picker"
 
 import { Calendar } from "@/components/snug/calendar"
 import { FieldChoice } from "@/components/snug/field-box"
@@ -65,15 +64,32 @@ function DateRangePicker({
   const [value, setValue, root] = useValue(given, defaultValue, onValueChange)
   const both = useBothRefs(root, ref)
   const [open, setOpen] = React.useState(false)
-  // Between the first and the second press only the start is known.
-  const [draft, setDraft] = React.useState<DateRange>()
+  // Between the first and the second press, only the start is picked. The end
+  // is where you point, so you see what you would get.
+  const [draft, setDraft] = React.useState<{ start: Date; near?: Date }>()
   const mobile = useIsMobile()
-  const dates = value && { from: parseISO(value.from), to: parseISO(value.to) }
-  const count = dates ? countDays(dates) - (unit === "night" ? 1 : 0) : 0
   const taken = (date: Date) =>
     Array.isArray(blocked)
       ? blocked.includes(toDay(date))
       : !!blocked?.(toDay(date))
+  /** From the start to a day, unless something in there is taken. */
+  const reach = (day?: Date) => {
+    if (!draft || !day) return
+    const { start } = draft
+    const range =
+      day < start ? { from: day, to: start } : { from: start, to: day }
+    const days = Array.from({ length: countDays(range) }, (_, index) =>
+      addDays(range.from, index)
+    )
+    if (!days.some(taken)) return range
+  }
+
+  const picked = value && { from: parseISO(value.from), to: parseISO(value.to) }
+  const dates = draft
+    ? (reach(draft.near) ?? { from: draft.start, to: draft.start })
+    : picked
+  const point = draft && ((near: Date) => setDraft({ ...draft, near }))
+  const count = dates ? countDays(dates) - (unit === "night" ? 1 : 0) : 0
 
   return (
     <Popover
@@ -93,8 +109,9 @@ function DateRangePicker({
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         className={cn(
-          "flex w-full cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted disabled:pointer-events-none disabled:opacity-50 data-popup-open:lifted motion-reduce:transition-none",
-          error && "bg-[oklch(0.65_0.17_30/0.08)]",
+          "flex w-full min-w-0 cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted disabled:pointer-events-none disabled:opacity-50 data-popup-open:lifted motion-reduce:transition-none",
+          error &&
+            "animate-[no_calc(360ms*var(--lively))_ease-in-out] bg-[oklch(0.65_0.17_30/0.08)] dark:bg-[oklch(0.65_0.17_30/0.16)]",
           className
         )}
       >
@@ -119,7 +136,7 @@ function DateRangePicker({
           </span>
         </span>
         <span className="flex h-7 shrink-0 items-center text-sm text-muted-foreground tabular-nums">
-          {value ? (
+          {count ? (
             `${count} ${unit}${count === 1 ? "" : "s"}`
           ) : (
             <CalendarIcon aria-hidden className="size-4.5" />
@@ -129,7 +146,7 @@ function DateRangePicker({
       <PopoverContent
         align="start"
         sideOffset={8}
-        className="w-auto max-w-(--available-width) gap-4 rounded-3xl p-5"
+        className="max-h-(--available-height) w-auto max-w-(--available-width) gap-4 overflow-y-auto overscroll-contain rounded-3xl p-5"
       >
         {presets.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -163,25 +180,17 @@ function DateRangePicker({
           autoFocus
           numberOfMonths={mobile ? 1 : 2}
           showOutsideDays={false}
-          defaultMonth={dates?.from}
-          selected={draft ?? dates ?? undefined}
+          defaultMonth={picked?.from}
+          selected={dates ?? undefined}
           disabled={blocked ? taken : undefined}
+          onDayMouseEnter={point}
+          onDayFocus={point}
           onSelect={(_, day) => {
-            // The first press always starts again, the second one ends it.
-            if (!draft?.from) {
-              setDraft({ from: day })
-              return
-            }
-            const [from, to] =
-              day < draft.from ? [day, draft.from] : [draft.from, day]
-            const count = countDays({ from, to })
-            if (unit === "night" && count < 2) return
-            const between = Array.from({ length: count }, (_, index) =>
-              addDays(from, index)
-            )
-            // Something is taken in there, so this press is a new start.
-            if (between.some(taken)) return setDraft({ from: day })
-            setValue({ from: toDay(from), to: toDay(to) })
+            const range = reach(day)
+            // The first press is the start. So is one that can't be the end.
+            if (!range) return setDraft({ start: day })
+            if (unit === "night" && countDays(range) < 2) return
+            setValue({ from: toDay(range.from), to: toDay(range.to) })
             setDraft(undefined)
             setOpen(false)
           }}

@@ -164,7 +164,7 @@
   --negative-fill: oklch(0.69 0.18 32);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.62 0 0);
   --chart-1: oklch(0.7 0.16 146);
   --chart-1-soft: oklch(0.87 0.16 128);
   --chart-2: oklch(0.74 0.11 295);
@@ -588,50 +588,57 @@
   inherits: false;
   initial-value: 0px;
 }
+/* A browser that can't follow the scrolling would hide the first lines for good. */
 @utility fade-x {
-  mask-image: linear-gradient(
-    var(--fade-to, to right),
-    transparent,
-    #000 var(--fade-start),
-    #000 calc(100% - var(--fade-end)),
-    transparent
-  );
-  animation:
-    fade-start 1ms both,
-    fade-end 1ms both;
-  animation-timeline: scroll(self inline);
-  animation-range:
-    0 6rem,
-    calc(100% - 6rem) 100%;
-  &:dir(rtl) {
-    --fade-to: to left;
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      var(--fade-to, to right),
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation:
+      fade-start 1ms both,
+      fade-end 1ms both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 6rem,
+      calc(100% - 6rem) 100%;
+    [dir="rtl"] & {
+      --fade-to: to left;
+    }
   }
 }
 @utility fade-y {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 var(--fade-start),
-    #000 calc(100% - var(--fade-end)),
-    transparent
-  );
-  animation:
-    fade-start 1ms both,
-    fade-end 1ms both;
-  animation-timeline: scroll(self y);
-  animation-range:
-    0 6rem,
-    calc(100% - 6rem) 100%;
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation:
+      fade-start 1ms both,
+      fade-end 1ms both;
+    animation-timeline: scroll(self y);
+    animation-range:
+      0 6rem,
+      calc(100% - 6rem) 100%;
+  }
 }
 @utility fade-bottom {
-  mask-image: linear-gradient(
-    to bottom,
-    #000 calc(100% - var(--fade-end)),
-    transparent
-  );
-  animation: fade-end 1ms both;
-  animation-timeline: scroll(self y);
-  animation-range: calc(100% - 6rem) 100%;
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: fade-end 1ms both;
+    animation-timeline: scroll(self y);
+    animation-range: calc(100% - 6rem) 100%;
+  }
 }
 
 /** Where you are working right now. The same in every look. */

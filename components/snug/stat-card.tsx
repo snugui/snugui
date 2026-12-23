@@ -9,7 +9,7 @@ import {
   type StatFormat,
 } from "@/components/snug/trend-badge"
 import { AnimatedText } from "@/components/snug/animated-number"
-import { drawPath, formatValue, sampleCurve } from "@/components/snug/lib/chart"
+import { formatValue, smoothPath } from "@/components/snug/lib/chart"
 import type { Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 import { cn } from "cn"
@@ -42,13 +42,8 @@ function TrendLine({ data }: { data: number[] }) {
   const range = Math.max(...data) - low || 1
   const toY = (amount: number) => 74 - ((amount - low) / range) * 56
   // The line stops short of the edge so its end point has room.
-  const clampY = (y: number) => Math.min(88, Math.max(8, y))
-  const line = drawPath(
-    sampleCurve(data, 97).map((amount, i) => [
-      (i / 96) * 90,
-      clampY(toY(amount)),
-    ])
-  )
+  const step = 90 / (data.length - 1)
+  const line = smoothPath(data, (index) => index * step, toY)
   const end = { x: 90, y: toY(data[data.length - 1]!) }
 
   return (

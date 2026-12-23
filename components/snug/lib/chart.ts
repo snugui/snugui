@@ -12,57 +12,113 @@ export function formatValue(
       maximumFractionDigits: 1,
     })
   }
+  const size = Math.abs(value)
   // From ten million up, "$1.28B" reads faster and always fits.
-  const large = Math.abs(value) >= 10_000_000
+  const large = size >= 10_000_000
+  // "$19.99" and "4.6 stars" need their decimals. "$1,284" doesn't.
+  const exact = size < 100 && !Number.isInteger(value)
+  // A currency knows its own: two for dollars, none for yen.
+  const digits = format === "currency" ? undefined : 2
   return value.toLocaleString(locale, {
-    maximumFractionDigits: large ? 2 : 0,
+    maximumFractionDigits: large ? 2 : exact ? digits : 0,
     ...(large && { notation: "compact" }),
     ...(format === "currency" && { style: "currency", currency }),
   })
 }
 
-/** Short labels for a scale: 4K, $1.2K, 40%. */
-export function formatTick(
-  value: number,
+/** Short labels for a scale, like 4K or $1.25K, with the digits its steps need. */
+export function formatTicks(
+  ticks: number[],
   format: ValueFormat = "number",
   currency = "USD",
   locale = "en-US"
 ) {
-  if (format === "percent") return formatValue(value, format, currency, locale)
-  return value.toLocaleString(locale, {
-    notation: "compact",
-    maximumFractionDigits: 1,
-    ...(format === "currency" && { style: "currency", currency }),
-  })
+  const step = (ticks[1] ?? 1) - (ticks[0] ?? 0)
+  const most = Math.max(...ticks.map(Math.abs), step)
+  return ticks.map((tick) =>
+    (format === "percent" ? tick / 100 : tick).toLocaleString(locale, {
+      maximumSignificantDigits: Math.ceil(Math.log10(most / step)) + 2,
+      ...(format === "percent"
+        ? { style: "percent" }
+        : { notation: "compact" }),
+      ...(format === "currency" && { style: "currency", currency }),
+    })
+  )
 }
 
 /**
- * A natural cubic spline: it passes through every value, and its bend changes
- * gradually the whole way, so there are no flat spots or corners at the points.
+ * How steep a smooth line is at each value. It starts as a natural cubic
+ * spline, so the bend changes gradually and there are no flat spots or corners.
+ * Next to a sudden jump that would swing past the numbers and show values that
+ * never were, so there it is held back.
  */
-export function smoothCurve(values: number[]) {
+function findSlopes(values: number[]) {
   const last = values.length - 1
   const bend = values.map(() => 0)
   const upper = values.map(() => 0)
+  const step = (i: number) => values[i + 1]! - values[i]!
   for (let i = 1; i < last; i++) {
     const divisor = 4 - upper[i - 1]!
     upper[i] = 1 / divisor
-    const pull = 6 * (values[i + 1]! - 2 * values[i]! + values[i - 1]!)
-    bend[i] = (pull - bend[i - 1]!) / divisor
+    bend[i] = (6 * (step(i) - step(i - 1)) - bend[i - 1]!) / divisor
   }
   for (let i = last - 1; i > 0; i--) bend[i]! -= upper[i]! * bend[i + 1]!
 
+  return values.map((_, i) => {
+    if (last < 1) return 0
+    const slope =
+      i < last
+        ? step(i) - (2 * bend[i]! + bend[i + 1]!) / 6
+        : step(i - 1) + bend[i - 1]! / 6
+    const before = step(Math.max(0, i - 1))
+    const after = step(Math.min(last - 1, i))
+    const near = Math.min(Math.abs(before), Math.abs(after))
+    const far = Math.max(Math.abs(before), Math.abs(after))
+    // Between two equal values it is flat. Otherwise it may lean a little, so
+    // small steps next to large ones don't look like a corner.
+    const lean = near && far * 0.35
+    // At a top or a bottom it can go either way, on a slope it can't turn back.
+    const turns = before * after < 0
+    const most = Math.max(lean, near * (turns ? 0.5 : 3))
+    const way = Math.sign(after)
+    return way * Math.min(most, Math.max(turns ? -most : 0, way * slope))
+  })
+}
+
+/** Reads the smooth line at any place. 0 is the first value, 1 the second. */
+export function smoothCurve(values: number[]) {
+  const last = values.length - 1
+  const slopes = findSlopes(values)
   return (position: number) => {
     if (last < 1) return values[0] ?? 0
     const i = Math.min(last - 1, Math.max(0, Math.floor(position)))
-    const b = position - i
-    const a = 1 - b
+    const t = position - i
+    const rest = 1 - t
     return (
-      a * values[i]! +
-      b * values[i + 1]! +
-      ((a ** 3 - a) * bend[i]! + (b ** 3 - b) * bend[i + 1]!) / 6
+      rest ** 2 * (1 + 2 * t) * values[i]! +
+      t ** 2 * (3 - 2 * t) * values[i + 1]! +
+      rest ** 2 * t * slopes[i]! -
+      t ** 2 * rest * slopes[i + 1]!
     )
   }
+}
+
+/** The same line as a path. It goes through every value, however many. */
+export function smoothPath(
+  values: number[],
+  toX: (index: number) => number,
+  toY: (value: number) => number
+) {
+  const slopes = findSlopes(values)
+  const at = (index: number, value: number) =>
+    `${toX(index).toFixed(2)} ${toY(value).toFixed(2)}`
+  return values
+    .map((value, i) =>
+      i === 0
+        ? `M${at(0, value)}`
+        : `C${at(i - 2 / 3, values[i - 1]! + slopes[i - 1]! / 3)} ${at(i - 1 / 3, value - slopes[i]! / 3)} ${at(i, value)}`
+    )
+    .join("")
 }
 
 /** Reads the smooth curve at evenly spaced places, from start to end. */

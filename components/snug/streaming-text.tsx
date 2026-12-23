@@ -10,7 +10,12 @@ type StreamingTextProps = Omit<React.ComponentProps<"p">, "children"> & {
   text: string
   /** More is coming. */
   busy?: boolean
+  /** How lively it is. The nearest setting wins. */
+  motion?: Motion
 }
+
+/** So many of the last words still fade in. The rest is one piece of text. */
+const FRESH = 40
 
 /** Text that is still being written. New words fade in, and nothing jumps. */
 function StreamingText({
@@ -19,10 +24,9 @@ function StreamingText({
   className,
   motion,
   ...props
-}: StreamingTextProps & {
-  /** How lively it is. The nearest setting wins. */ motion?: Motion
-}) {
+}: StreamingTextProps) {
   const words = text.split(/(?<=\s)/)
+  const settled = busy ? Math.max(0, words.length - FRESH) : words.length
   return (
     <p
       data-snug="streaming-text"
@@ -31,13 +35,11 @@ function StreamingText({
       data-motion={motion}
       {...props}
     >
-      {words.map((word, index) => (
+      {words.slice(0, settled).join("")}
+      {words.slice(settled).map((word, index) => (
         <span
-          key={index}
-          className={cn(
-            busy &&
-              "animate-in duration-500 fade-in-0 motion-reduce:animate-none"
-          )}
+          key={settled + index}
+          className="animate-in duration-500 fade-in-0 motion-reduce:animate-none"
         >
           {word}
         </span>

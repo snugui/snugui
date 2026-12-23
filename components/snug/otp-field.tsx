@@ -203,7 +203,14 @@ function OtpField({
                 `(?<!\\d[ -]?)(?:\\d[ -]?){${length - 1}}\\d(?![ -]?\\d)`
               )
             )?.[0]
-          return (code || text).replace(letters ? /[^a-z\d]/gi : /\D/g, "")
+          const clean = (code || text).replace(
+            letters ? /[^a-z\d]/gi : /\D/g,
+            ""
+          )
+          // A whole code takes the place of what was typed already.
+          if (clean.length >= length)
+            input.current?.setSelectionRange(0, length)
+          return clean
         }}
         inputMode={letters ? "text" : "numeric"}
         autoCapitalize={letters ? "characters" : undefined}

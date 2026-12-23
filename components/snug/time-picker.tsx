@@ -7,11 +7,14 @@ import {
   FieldChoice,
   inputProps,
   inputStyle,
+  useEarlyWords,
+  useUnread,
 } from "@/components/snug/field-box"
 import type { FieldOptions } from "@/components/snug/text-field"
 import { useValue } from "@/components/snug/hooks/use-value"
 import { parseTime, toClock } from "@/components/snug/lib/parse-time"
 import { minutes, sayTime } from "@/components/snug/lib/plan-days"
+import { isEnglish } from "@/components/snug/lib/locale"
 import type { Motion } from "@/components/snug/lib/motion"
 import { useLocale } from "@/components/snug/locale-provider"
 
@@ -37,7 +40,7 @@ function TimePicker({
   defaultValue = "",
   onValueChange,
   presets = ["09:00", "12:00", "15:00", "18:00"],
-  placeholder = "Try “half past 2”",
+  placeholder,
   motion,
   ...props
 }: TimePickerProps & {
@@ -54,50 +57,62 @@ function TimePicker({
     () => setText(null),
     true
   )
-  const [focused, setFocused] = React.useState(false)
+  const [inside, setInside] = React.useState(false)
   const said = value ? sayTime(minutes(value), locale) : ""
-  const unclear = !focused && !value && !!text?.trim()
-  const problem = error ?? (unclear ? "Not a time yet. Try “2pm”" : undefined)
-  const move = (by: number) => {
-    const next = toClock((minutes(value) + by + 1440) % 1440)
-    setValue(next)
-    setText(sayTime(minutes(next), locale))
+  const example = isEnglish(locale) ? "2pm" : sayTime(870, locale)
+  const unread =
+    !value && text?.trim() ? `Not a time yet. Try “${example}”` : undefined
+  useUnread(inputId, unread)
+  const problem = error ?? (inside ? undefined : unread)
+
+  const write = (next: string) => {
+    const time = parseTime(next, locale)
+    // Early words can be from somebody who is in the next field already.
+    const here = document.activeElement?.id === inputId
+    setInside(here)
+    setText(time !== null && !here ? null : next)
+    setValue(time === null ? "" : toClock(time))
+  }
+  useEarlyWords(inputId, write)
+  const choose = (time: string) => {
+    setValue(time)
+    setText(null)
+  }
+  /** To the next quarter of an hour, one way or the other. */
+  const step = (by: 1 | -1) => {
+    const quarter = Math[by > 0 ? "floor" : "ceil"](minutes(value) / 15) + by
+    choose(toClock((quarter * 15 + 1440) % 1440))
   }
 
   return (
     <FieldBox
       ref={root}
-      data-snug="time-picker"
       label={label}
       inputId={inputId}
       error={problem}
       disabled={disabled}
       look={look}
       className={className}
+      onFocus={() => setInside(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setInside(false)
+      }}
       answer={
         <div aria-live="polite">
           {value ? (
             <div className="flex items-center justify-between gap-3">
               <span className="font-medium">{said}</span>
               <span className="flex gap-2">
-                <FieldChoice onClick={() => move(-15)}>Earlier</FieldChoice>
-                <FieldChoice onClick={() => move(15)}>Later</FieldChoice>
+                <FieldChoice onClick={() => step(-1)}>Earlier</FieldChoice>
+                <FieldChoice onClick={() => step(1)}>Later</FieldChoice>
               </span>
             </div>
-          ) : text?.trim() ? (
-            <span className="text-muted-foreground">
-              Not a time yet. “2pm” or “14:30” would work
-            </span>
+          ) : unread ? (
+            <span className="text-muted-foreground">{unread}</span>
           ) : (
             <div className="flex flex-wrap gap-2">
               {presets.map((time) => (
-                <FieldChoice
-                  key={time}
-                  onClick={() => {
-                    setValue(time)
-                    setText(sayTime(minutes(time), locale))
-                  }}
-                >
+                <FieldChoice key={time} onClick={() => choose(time)}>
                   {sayTime(minutes(time), locale)}
                 </FieldChoice>
               ))}
@@ -112,19 +127,21 @@ function TimePicker({
         {...inputProps(inputId, problem, disabled)}
         type="text"
         autoComplete="off"
-        placeholder={placeholder}
+        spellCheck={false}
+        placeholder={
+          placeholder ?? `Try “${isEnglish(locale) ? "half past 2" : example}”`
+        }
         value={text ?? said}
-        onFocus={() => setFocused(true)}
+        onFocus={(event) => event.currentTarget.select()}
         onBlur={() => {
-          setFocused(false)
           if (value) setText(null)
         }}
-        onChange={(event) => {
-          // On a page from a server, people can be here before React is.
-          setFocused(true)
-          setText(event.target.value)
-          const time = parseTime(event.target.value)
-          setValue(time === null ? "" : toClock(time))
+        onChange={(event) => write(event.target.value)}
+        onKeyDown={(event) => {
+          const by = ({ ArrowUp: 1, ArrowDown: -1 } as const)[event.key]
+          if (!by || !value) return
+          event.preventDefault()
+          step(by)
         }}
         className={inputStyle}
       />

@@ -1,9 +1,5 @@
-import {
-  formatDay,
-  formatDistance,
-  isEnglish,
-  readNumber,
-} from "@/components/snug/lib/locale"
+import { formatDistance, isEnglish } from "@/components/snug/lib/locale"
+import { makeTranslator, plainDigits } from "@/components/snug/lib/plain-words"
 
 /** Dates here are plain days, kept at midnight UTC so time zones can't move them. */
 const DAY = 86_400_000
@@ -31,19 +27,46 @@ const weekdays = [
   "friday",
   "saturday",
 ]
-const numbers: Record<string, number> = {
-  a: 1,
-  an: 1,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
+
+/** What people say that the browser doesn't know, as "their words=our words". */
+const said: Record<string, string> = {
+  en: `in=in; ago=ago; from after=after; before=before; the on of by due=the;
+    this this_coming=this; next nxt coming following=next;
+    last past previous=last; end last_day eom=end; start beginning=start;
+    weekend=weekend; first=1; couple a_couple=2; fortnight a_fortnight=2 week;
+    from_now from_today later=in; now tonight=in 0 day;
+    tmr tmrw tmw tomoro=in 1 day; day_after_tomorrow=in 2 day;
+    day_before_yesterday=2 day ago; d=day; w wk wks=week; m=month; y yr yrs=year;
+    christmas_eve xmas_eve=december 24; christmas xmas=december 25;
+    new_years_eve=december 31; new_year new_years new_years_day=january 1;
+    valentines valentines_day=february 14; halloween=october 31`,
+  de: `am der des dem den=the; kommende kommenden=next; nach=after;
+    diese diesen dieser=this; ende=end; anfang=start; monats=month;
+    monatsende=end month; jahresende=end year; wochenende=weekend;
+    heiligabend=december 24; weihnachten=december 25; silvester=december 31;
+    neujahr=january 1`,
+  es: `el la los del de=the; en=in; que_viene siguiente=next; este esta=this;
+    fin final=end; principio=start; fin_de_semana=weekend;
+    despues despues_de=after; antes antes_de=before; nochebuena=december 24;
+    navidad=december 25; nochevieja=december 31; ano_nuevo=january 1`,
+  fr: `le la les du de des au=the; ce cette=this; fin=end; debut=start;
+    apres=after; avant=before; noel=december 25; reveillon=december 31`,
+  it: `il la di del della lo=the; fra=in; questo questa=this; fine=end;
+    inizio=start; dopo=after; prima=before; natale=december 25;
+    capodanno=january 1`,
+  pt: `o a de do da no na=the; daqui daqui_a=in; que_vem=next;
+    este esta neste nesta=this; fim final=end; inicio=start;
+    depois depois_de=after; antes antes_de=before; natal=december 25;
+    ano_novo=january 1`,
+  nl: `op de het van=the; komende aanstaande=next; deze dit=this;
+    eind einde=end; begin=start; na=after; voor=before; kerst=december 25;
+    oudjaar=december 31`,
+  pl: `w we na=the; koniec=end; po=after; przed=before`,
+  ru: `в во на=the`,
+  ja: `の=the; 次=next; 今週=this; 末=end`,
+  zh: `的=the; 下 下个=next; 上 上个=last; 这=this; 周末=weekend; 底=end`,
+  ko: `다음=next; 이번=this; 말=end; 주말=weekend`,
+  ar: `في=the; بعد=in; يوم=day; هذا هذه=this; نهاية=end`,
 }
 
 export const addDays = (date: Date, count: number) =>
@@ -80,18 +103,87 @@ function addMonths(date: Date, count: number) {
   )
 }
 
-const find = (list: string[], word: string) =>
-  word.length < 3 ? -1 : list.findIndex((name) => name.startsWith(word))
+/** Months, days and spans of time, the way the browser says them. */
+const translate = /* @__PURE__ */ makeTranslator(
+  said,
+  (locale, add, meaning) => {
+    const say = (options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" })
+    for (const style of ["long", "short"] as const) {
+      const alone = say({ month: style })
+      // Some languages change the name of the month next to a day.
+      const beside = say({ day: "numeric", month: style })
+      months.forEach((name, index) => {
+        const date = new Date(Date.UTC(2026, index, 1))
+        add(alone.format(date), name)
+        const parts = beside.formatToParts(date)
+        add(parts.find((part) => part.type === "month")?.value ?? "", name)
+      })
+      const weekday = say({ weekday: style })
+      weekdays.forEach((name, index) => {
+        // February 1, 2026 was a Sunday.
+        const own = weekday.format(new Date(Date.UTC(2026, 1, 1 + index)))
+        // In Japanese, a single letter can be a part of anything.
+        if (own.length < 2) return
+        add(own, name)
+        add(own.replace("曜日", "曜"), name)
+      })
+    }
+
+    const loose = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
+    for (const [count, said] of [
+      [0, "in 0 day"],
+      [1, "in 1 day"],
+      [2, "in 2 day"],
+      [-1, "1 day ago"],
+      [-2, "2 day ago"],
+    ] as const) {
+      const own = loose.format(count, "day")
+      if (!/\p{Nd}/u.test(own)) add(own, said)
+    }
+
+    // "in 3 Wochen" and "vor 3 Wochen" have the week in common. What is left says
+    // if it is still to come.
+    const exact = new Intl.RelativeTimeFormat(locale)
+    for (const unit of ["day", "week", "month", "year"] as const) {
+      for (const count of [3, 5, 2, 1]) {
+        const [later, ago] = [count, -count].map((count) => {
+          const parts = exact.formatToParts(count, unit)
+          const at = parts.findIndex((part) => part.type === "integer")
+          return at < 0
+            ? undefined
+            : [parts[at - 1]?.value ?? "", parts[at + 1]?.value ?? ""]
+        })
+        if (!later || !ago) continue
+        let same = 0
+        while (later[1]![same] && later[1]![same] === ago[1]![same]) same++
+        add(later[1]!.slice(0, same), unit)
+        add(later[0]! || later[1]!.slice(same), "in")
+        add(ago[0]! || ago[1]!.slice(same), "ago")
+      }
+      add(loose.format(1, unit), `in 1 ${unit}`)
+      add(loose.format(-1, unit), `1 ${unit} ago`)
+    }
+    // "próxima" is what "la próxima semana" says beside the week.
+    for (const unit of ["week", "month"] as const)
+      for (const [count, side] of [
+        [1, "next"],
+        [-1, "last"],
+      ] as const)
+        for (const word of loose.format(count, unit).split(/[\s'’]+/))
+          if (word.length > 3 && meaning(word) !== unit) add(word, side)
+  }
+)
+
+type Reading = { today: Date; dayFirst: boolean }
 
 /** Without a year, people mean the next time that day comes around. */
 function upcoming(today: Date, month: number, day: number) {
   const year = today.getUTCFullYear()
-  const date = makeDate(year, month, day)
-  if (date && date >= today) return date
   // Leap days can be a few years away.
-  for (let ahead = 1; ahead <= 8; ahead++) {
-    const later = makeDate(year + ahead, month, day)
-    if (later) return later
+  for (let ahead = 0; ahead <= 8; ahead++) {
+    const date = makeDate(year + ahead, month, day)
+    if (date && date >= today) return date
   }
   return null
 }
@@ -99,67 +191,154 @@ function upcoming(today: Date, month: number, day: number) {
 const fullYear = (text: string) =>
   text.length === 2 ? 2000 + Number(text) : Number(text)
 
-/** "10. Juli" becomes "10 july", so one reader is enough for all languages. */
-function toEnglish(text: string, locale: string) {
-  const names: [own: string, english: string][] = []
-  const add = (own: string, english: string) =>
-    names.push([own.toLowerCase().replace(/\.$/, ""), english])
-  for (const style of ["long", "short"] as const) {
-    months.forEach((name, index) => {
-      const date = new Date(Date.UTC(2026, index, 1))
-      add(formatDay(date, { month: style }, locale), name)
-      // Some languages change the name of the month next to a day.
-      const next = new Intl.DateTimeFormat(locale, {
-        day: "numeric",
-        month: style,
-        timeZone: "UTC",
-      })
-        .formatToParts(date)
-        .find((part) => part.type === "month")
-      if (next) add(next.value, name)
-    })
-    weekdays.forEach((name, index) =>
-      // February 1, 2026 was a Sunday.
-      add(
-        formatDay(
-          new Date(Date.UTC(2026, 1, 1 + index)),
-          { weekday: style },
-          locale
-        ),
-        name
-      )
-    )
-  }
-  add(formatDistance(0, "day", locale), "today")
-  add(formatDistance(1, "day", locale), "tomorrow")
-  add(formatDistance(-1, "day", locale), "yesterday")
-  add(formatDistance(1, "week", locale), "next week")
-  // Long names first, or "mar" would eat the start of "martes".
-  names.sort((one, two) => two[0].length - one[0].length)
+const WEEKDAY = weekdays.join("|")
+const MONTH = months.join("|")
+const SPAN = String.raw`(\d{1,3}) (day|week|month|year)`
+const match = (words: string, pattern: string) =>
+  words.match(new RegExp(`^${pattern}$`))
 
-  let words = [...text.toLowerCase()]
-    .map((letter) =>
-      /\p{Nd}/u.test(letter) ? readNumber(letter, locale) : letter
-    )
-    .join("")
-    .replace(/(\d)\s*[年月년월]\s*(?=\d)/g, "$1-")
-    .replace(/(\d)\s*[日일].*$/, "$1")
-    .replace(/(\d)\.(?=\s|$)/g, "$1")
-    .replace(/\bde\b/g, " ")
-  for (const [own, english] of names) {
-    if (!own || /^\d/.test(own)) continue
-    const at = words.indexOf(own)
-    if (at < 0) continue
-    const alone = (letter?: string) => !letter || !/\p{L}/u.test(letter)
-    if (!alone(words[at - 1]) || !alone(words[at + own.length])) continue
-    words = `${words.slice(0, at)} ${english} ${words.slice(at + own.length)}`
-  }
-  return words.trim()
+/** A day of a week. Weeks start on Monday here. */
+const placeInWeek = (date: Date, weekday: number) =>
+  addDays(date, ((weekday + 6) % 7) - ((date.getUTCDay() + 6) % 7))
+
+function move(from: Date | null, count: number, unit?: string) {
+  if (!from || unit === "day") return from && addDays(from, count)
+  if (unit === "week") return addDays(from, count * 7)
+  return addMonths(from, unit === "month" ? count : count * 12)
 }
+
+/** "3 weeks", "friday in 2 weeks", "3 days ago", "a week after july 10". */
+function readSpan(words: string, reading: Reading) {
+  const { today } = reading
+  // German has one word for "ago" and "before".
+  const beside = match(words, `${SPAN} (after|before|ago) (.+)`)
+  if (beside) {
+    const [, count, unit, side, start] = beside
+    const way = side === "after" ? 1 : -1
+    return move(read(start!, reading), Number(count) * way, unit)
+  }
+  const plain = match(words, `${SPAN}( ago)?`)
+  if (plain)
+    return move(today, Number(plain[1]) * (plain[3] ? -1 : 1), plain[2])
+  const front = match(words, `in ${SPAN} (${WEEKDAY})`)
+  const [, start, count, unit] = front
+    ? [words, front[3], front[1], front[2]]
+    : (match(words, `(?:(.+) )?in ${SPAN}`) ?? [])
+  if (!unit) return null
+  const weekday = weekdays.indexOf(start ?? "")
+  if (weekday >= 0 && unit === "week")
+    return placeInWeek(addDays(today, Number(count) * 7), weekday)
+  return move(start ? read(start, reading) : today, Number(count), unit)
+}
+
+/** "friday" is the coming one. "next friday" is in the week after this one. */
+function readWeekday(words: string, { today }: Reading) {
+  const found = match(words, `(?:(this|next|last) )?(${WEEKDAY}|weekend)`)
+  if (!found) return null
+  const [, which, name] = found
+  const now = today.getUTCDay()
+  if (name === "weekend" && now === 0 && !which) return today
+  const weekday = name === "weekend" ? 6 : weekdays.indexOf(name!)
+  if (which === "next") return placeInWeek(addDays(today, 7), weekday)
+  const ahead = (weekday - now + 7) % 7
+  if (which === "last") return addDays(today, ahead - 7)
+  // On a Friday, "friday" is a week away, but "this friday" is today.
+  return addDays(today, ahead || (which || name === "weekend" ? 0 : 7))
+}
+
+/** "end of month", "start of next year", "end of july". */
+function readEdge(words: string, { today }: Reading) {
+  const found = match(
+    words,
+    String.raw`(end|start|1(?= in)) (?:this )?(?:in (\d+) )?(month|year|${MONTH})`
+  )
+  if (!found) return null
+  const [, side, count, unit] = found
+  const year = today.getUTCFullYear()
+  const now = today.getUTCMonth()
+  const month = months.indexOf(unit!)
+  const first =
+    unit === "year"
+      ? [year + Number(count ?? 0), 0]
+      : unit === "month"
+        ? [year, now + Number(count ?? 0)]
+        : [month < now ? year + 1 : year, month]
+  const date = new Date(Date.UTC(first[0]!, first[1]!, 1))
+  if (side !== "end") return date
+  return addDays(addMonths(date, unit === "year" ? 12 : 1), -1)
+}
+
+/** "july 10", "10 july 2027", "7/10", "2026-07-10", "the 15". */
+function readDay(words: string, { today, dayFirst }: Reading) {
+  // "the 15", or "friday 13", which can be some months away.
+  const alone = match(words, String.raw`(?:(${WEEKDAY}) )?(the )?(\d{1,2})`)
+  if (alone) {
+    const [, name, the, day] = alone
+    if (!name && !the) return null
+    for (let ahead = 0; ahead <= 48; ahead++) {
+      const month = today.getUTCMonth() + ahead
+      const year = today.getUTCFullYear() + Math.floor(month / 12)
+      const date = makeDate(year, month % 12, Number(day))
+      if (!date || date < today) continue
+      if (!name || weekdays[date.getUTCDay()] === name) return date
+    }
+    return null
+  }
+
+  // "friday july 10" says the same as "july 10".
+  const date = words
+    .replace(new RegExp(`\\b(the|${WEEKDAY})\\b`, "g"), "")
+    .replace(/\s+/g, " ")
+    .trim()
+
+  const iso =
+    match(date, String.raw`(\d{4})[-/. ](\d{1,2})[-/. ](\d{1,2})`) ??
+    match(date, String.raw`((?:19|20)\d\d)(\d\d)(\d\d)`)
+  const inOrder = iso && makeDate(+iso[1]!, +iso[2]! - 1, +iso[3]!)
+  if (inOrder) return inOrder
+
+  const slashed =
+    match(date, String.raw`(\d{1,2})[-/. ](\d{1,2})(?:[-/. ](\d{4}|\d{2}))?`) ??
+    match(date, String.raw`(\d\d)(\d\d)(\d{4})`)
+  if (slashed) {
+    let [month, day] = [Number(slashed[1]), Number(slashed[2])]
+    // 25/12 can only be read one way.
+    if (dayFirst ? day <= 12 : month > 12) [month, day] = [day, month]
+    return slashed[3]
+      ? makeDate(fullYear(slashed[3]), month - 1, day)
+      : upcoming(today, month - 1, day)
+  }
+
+  const named = match(
+    date,
+    String.raw`(?:(\d{4}) )?(?:(\d{1,2}) )?(${MONTH})(?: (.+))?`
+  )
+  if (!named) return null
+  const [, before, first, name, rest = ""] = named
+  const [day, year = before, more] = [first, ...rest.split(" ")].filter(Boolean)
+  if (
+    more ||
+    !/^\d{1,2}$/.test(day ?? "") ||
+    (year && !/^(\d\d|\d{4})$/.test(year))
+  )
+    return null
+  const month = months.indexOf(name!)
+  return year
+    ? makeDate(fullYear(year), month, Number(day))
+    : upcoming(today, month, Number(day))
+}
+
+/** Reads the few English words that are left after translating. */
+const read = (words: string, reading: Reading): Date | null =>
+  readSpan(words, reading) ??
+  readWeekday(words, reading) ??
+  readEdge(words, reading) ??
+  readDay(words, reading)
 
 /**
  * Understands dates the way people write them: "tomorrow", "next friday",
- * "in 3 weeks", "july 10", "7/10". Returns null when it isn't sure.
+ * "in 3 weeks", "july 10", "7/10". Also in the language of `locale`, and with a
+ * typing mistake. Returns null when it isn't sure.
  */
 export function parseDate(
   text: string,
@@ -171,86 +350,32 @@ export function parseDate(
     today?: Date
     /** Reads 7/10 as October 7. */
     dayFirst?: boolean
-    /** Also reads the names of months and days in this language. */
+    /** Also reads the words of this language. */
     locale?: string
   } = {}
 ): Date | null {
-  const words = (isEnglish(locale) ? text : toEnglish(text, locale))
-    .toLowerCase()
-    .replace(/(\d)(st|nd|rd|th)\b/g, "$1")
-    .replace(/[,،]/g, " ")
-    .replace(/\b(on|the|of|at)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    // "friday july 10" says the same as "july 10".
-    .replace(/^(sun|mon|tue|wed|thu|fri|sat)[a-z]* (?=.*\d)/, "")
-  if (!words) return null
-
-  if (words === "today" || words === "now") return today
-  if (words === "tomorrow" || words === "tmr") return addDays(today, 1)
-  if (words === "day after tomorrow") return addDays(today, 2)
-  if (words === "yesterday") return addDays(today, -1)
-  if (words === "next week") return addDays(today, 7)
-  if (words === "next month") return addMonths(today, 1)
-  if (words === "next year") return addMonths(today, 12)
-  if (words === "end month" || words === "end this month") {
-    return addDays(
-      new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1)),
-      -1
+  const plain = plainDigits(text)
+    // "2026年7月10日" and "7월 10일".
+    .replace(/(\d)\s*[年년]\s*(?=\d)/g, "$1-")
+    .replace(/(\d)\s*[月월]\s*(\d+)\s*[日일号]?.*$/, "$1-$2")
+    // "15th", "1er" and "10." say which day, and not how many.
+    .replace(
+      /\b(\d{1,2})(?:(?:st|nd|rd|th|er|º|\.)(?=[\s,]|$)|\s*[日일号]$)/gi,
+      "the $1"
     )
-  }
-
-  // "in 3 weeks", "3 weeks", "a month from now"
-  const span = words.match(
-    /^(?:in )?(\d{1,3}|[a-z]+) (day|week|month|year)s?(?: from (?:now|today))?$/
-  )
-  if (span) {
-    const count = numbers[span[1]!] ?? Number(span[1])
-    if (Number.isNaN(count)) return null
-    if (span[2] === "day") return addDays(today, count)
-    if (span[2] === "week") return addDays(today, count * 7)
-    return addMonths(today, span[2] === "month" ? count : count * 12)
-  }
-
-  // "friday" is the coming one. "next friday" is the one in the week after this.
-  const named = words.match(/^(this |next )?([a-z]+)$/)
-  const weekday = named ? find(weekdays, named[2]!) : -1
-  if (named && weekday >= 0) {
-    const now = today.getUTCDay()
-    if (named[1] === "next ") {
-      const nextMonday = addDays(today, (8 - now) % 7 || 7)
-      return addDays(nextMonday, (weekday + 6) % 7)
-    }
-    return addDays(today, (weekday - now + 7) % 7 || 7)
-  }
-
-  const iso = words.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/)
-  if (iso) return makeDate(+iso[1]!, +iso[2]! - 1, +iso[3]!)
-
-  const slashed = words.match(
-    /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?$/
-  )
-  if (slashed) {
-    let [month, day] = [+slashed[1]!, +slashed[2]!]
-    // 25/12 can only be read one way.
-    if (dayFirst ? day <= 12 : month > 12) [month, day] = [day, month]
-    return slashed[3]
-      ? makeDate(fullYear(slashed[3]), month - 1, day)
-      : upcoming(today, month - 1, day)
-  }
-
-  const monthFirst = words.match(/^([a-z]+)\.? (\d{1,2})(?: (\d{4}))?$/)
-  const dayBefore = words.match(/^(\d{1,2}) ([a-z]+)\.?(?: (\d{4}))?$/)
-  const [, name, number, year] =
-    monthFirst ??
-    (dayBefore ? ["", dayBefore[2], dayBefore[1], dayBefore[3]] : [])
-  const month = name ? find(months, name) : -1
-  if (month >= 0) {
-    return year
-      ? makeDate(Number(year), month, Number(number))
-      : upcoming(today, month, Number(number))
-  }
-  return null
+  const words = translate(plain, locale)
+    .replace(/\b(week|month|year) (next|last)\b/, "$2 $1")
+    .replace(/\bnext (week|month|year)\b/, "in 1 $1")
+    .replace(/\blast (week|month|year)\b/, "1 $1 ago")
+    // Only "the 15" needs its "the". "يوم الجمعة" is "the day friday".
+    .replace(/\bthe (?!\d+$)/g, "")
+    .replace(/^day (?=[a-z]+day)/, "")
+    // "vor 3 Tagen", "3日後" and "viernes próximo" have another order.
+    .replace(/^ago (.+)$/, "$1 ago")
+    .replace(/^(\d+ \w+) in$/, "in $1")
+    .replace(/^(\w+) (this|next|last)$/, "$2 $1")
+    .trim()
+  return words ? read(words, { today, dayFirst }) : null
 }
 
 /** "Today", "in 10 days", "3 days ago". */

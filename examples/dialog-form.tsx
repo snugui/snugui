@@ -4,6 +4,7 @@ import { Button } from "@/components/snug/button"
 import { DateRangePicker } from "@/components/snug/date-range-picker"
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -31,7 +32,7 @@ export default function Example() {
             It arrives by email once it&apos;s ready.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-2">
+        <DialogBody className="grid gap-2">
           <TextField label="Name" defaultValue="Support in June" />
           <SelectField
             label="Send it"
@@ -57,7 +58,7 @@ export default function Example() {
             ])}
           />
           <DateRangePicker label="Days" />
-        </div>
+        </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
           <DialogClose render={<Button />}>Make it</DialogClose>

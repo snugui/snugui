@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useCommandState } from "cmdk"
 
 import {
   Command,
@@ -36,17 +37,33 @@ type CommandMenuProps = {
 
 /** Names count more than descriptions, and the start more than the middle. */
 function score(value: string, search: string, also: string[] = []) {
+  const [, label = "", place] = value.split("\n")
+  // Two that fit just as well stay in the order you gave.
+  const rank = (how: number) => how - Number(place) / 1e6
   const wanted = search.trim().toLowerCase()
-  const [, name = value] = value.split("\n")
-  const title = name.toLowerCase()
-  if (title === wanted) return 1
-  if (title.startsWith(wanted)) return 0.9
-  if (title.includes(wanted)) return 0.8
+  const title = label.toLowerCase()
+  if (title === wanted) return rank(1)
+  if (title.startsWith(wanted)) return rank(0.9)
+  if (title.includes(wanted)) return rank(0.8)
   const words = also.map((word) => word.toLowerCase())
-  if (words.some((word) => word.startsWith(wanted))) return 0.5
+  if (words.some((word) => word.startsWith(wanted))) return rank(0.5)
+  // The first letters, so "np" finds "New project".
+  if (title.replace(/(\S)\S*\s*/g, "$1").startsWith(wanted)) return rank(0.4)
   // Several words in any order, each of them somewhere.
   const all = [title, ...words].join(" ")
-  return wanted.split(/\s+/).every((word) => all.includes(word)) ? 0.3 : 0
+  return wanted.split(/\s+/).every((word) => all.includes(word)) ? rank(0.3) : 0
+}
+
+/** Says how many there are, to people who can't see the list. */
+function Count() {
+  const text = useCommandState(({ search, filtered }) =>
+    search ? `${filtered.count} found` : ""
+  )
+  return (
+    <span role="status" className="sr-only">
+      {text}
+    </span>
+  )
 }
 
 /** Go anywhere and do anything from the keyboard. */
@@ -81,6 +98,7 @@ function CommandMenu({
     >
       <Command loop filter={score}>
         <CommandInput placeholder={placeholder} />
+        <Count />
         <CommandList>
           <CommandEmpty>Nothing by that name</CommandEmpty>
           {groups.map((group) => (

@@ -4,7 +4,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
-import type { Motion } from "@/components/snug/lib/motion"
+import { opens, type Motion } from "@/components/snug/lib/motion"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-snug="dropdown-menu" {...props} />
@@ -43,7 +43,9 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-snug="dropdown-menu-content"
           className={cn(
-            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-2xl floating p-1.5 text-popover-foreground duration-150 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-97 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
+            opens,
+            // As wide as its words, and never less than what opened it.
+            "z-50 max-h-(--available-height) max-w-(--available-width) min-w-[max(8rem,var(--anchor-width))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl floating p-1.5 text-popover-foreground outline-none",
             className
           )}
           data-motion={motion}
@@ -131,8 +133,8 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   align = "start",
-  alignOffset = -3,
-  side = "right",
+  alignOffset = -6,
+  side = "inline-end",
   sideOffset = 0,
   className,
   ...props
@@ -140,10 +142,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-snug="dropdown-menu-sub-content"
-      className={cn(
-        "w-auto min-w-[96px] rounded-2xl floating p-1.5 text-popover-foreground duration-150 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-97 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-        className
-      )}
+      className={cn("min-w-24", className)}
       align={align}
       alignOffset={alignOffset}
       side={side}

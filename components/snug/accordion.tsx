@@ -12,6 +12,8 @@ function Accordion({
   return (
     <AccordionPrimitive.Root
       data-snug="accordion"
+      // Searching the page finds closed answers too, and opens them.
+      hiddenUntilFound
       className={cn("flex w-full flex-col", className)}
       data-motion={motion}
       {...props}
@@ -39,7 +41,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-snug="accordion-trigger"
         className={cn(
-          "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-start text-[15px] font-medium tracking-[-0.01em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-disabled:pointer-events-none aria-disabled:opacity-45",
+          "group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-lg py-4 text-start text-[15px] font-medium tracking-[-0.01em] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-disabled:pointer-events-none data-disabled:opacity-45",
           className
         )}
         {...props}
@@ -72,7 +74,8 @@ function AccordionContent({
     >
       <div
         className={cn(
-          "h-(--accordion-panel-height) pe-10 pt-0 pb-5 leading-relaxed text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          // It only fades in. Moving would make the panel too tall for a moment.
+          "h-(--accordion-panel-height) translate-none! pe-10 pt-0 pb-5 leading-relaxed text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
           className
         )}
       >

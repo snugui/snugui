@@ -33,11 +33,12 @@ type TodoListProps = {
 const newId = () => `new-${Date.now()}`
 
 /** "Call Nina next friday" is a task for that day. The last words that make a date win. */
-function split(text: string, today: Date, dayFirst: boolean) {
+function split(text: string, today: Date, locale: string) {
+  const reading = { today, locale, dayFirst: isDayFirst(locale) }
   const words = text.trim().split(/\s+/)
   for (let count = Math.min(5, words.length - 1); count > 0; count--) {
     const last = words.slice(-count).join(" ")
-    const day = parseDate(last.replace(/^(on|by) /i, ""), { today, dayFirst })
+    const day = parseDate(last.replace(/^(on|by) /i, ""), reading)
     if (day)
       return {
         title: words
@@ -62,8 +63,7 @@ export function TodoList({
   const [text, setText] = React.useState("")
   // The server can't know what day it is for the reader.
   const today = fromISO(useToday(pretend))
-  const found =
-    today && text.trim() ? split(text, today, isDayFirst(locale)) : undefined
+  const found = today && text.trim() ? split(text, today, locale) : undefined
   const say = (iso: string) =>
     today && iso === toISO(today)
       ? "Today"

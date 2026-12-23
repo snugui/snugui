@@ -34,6 +34,24 @@ const inputProps = (inputId: string, error?: string, disabled?: boolean) => ({
   "aria-describedby": error ? errorId(inputId) : undefined,
 })
 
+/** Keeps a form from being sent while a field holds words it couldn't read. */
+function useUnread(inputId: string, problem = "") {
+  React.useEffect(() => {
+    const input = document.getElementById(inputId)
+    if (input instanceof HTMLInputElement) input.setCustomValidity(problem)
+  }, [inputId, problem])
+}
+
+/** Reads what people wrote before the page was ready. */
+function useEarlyWords(inputId: string, write: (words: string) => void) {
+  const first = React.useRef(write)
+  React.useEffect(() => {
+    const input = document.getElementById(inputId)
+    if (input instanceof HTMLInputElement && input.value !== input.defaultValue)
+      first.current(input.value)
+  }, [inputId])
+}
+
 const inputStyle =
   "h-7 w-full min-w-0 bg-transparent text-base/7 font-medium tracking-[-0.01em] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-muted-foreground disabled:cursor-not-allowed"
 
@@ -95,7 +113,7 @@ function FieldBox({
       data-invalid={error ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        "group/box rounded-[18px] well transition-[background-color,box-shadow] duration-200 ease-out not-focus-within:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] motion-reduce:transition-none",
+        "group/box min-w-0 rounded-[18px] well transition-[background-color,box-shadow] duration-200 ease-out not-focus-within:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] motion-reduce:transition-none",
         "focus-within:relative focus-within:z-10 focus-within:lifted",
         "not-focus-within:data-invalid:bg-[oklch(0.65_0.17_30/0.08)] dark:not-focus-within:data-invalid:bg-[oklch(0.65_0.17_30/0.16)] data-disabled:pointer-events-none data-disabled:opacity-50",
         className
@@ -183,4 +201,12 @@ function FieldChoice({
   )
 }
 
-export { FieldBox, FieldChoice, inputProps, inputStyle, type FieldBoxProps }
+export {
+  FieldBox,
+  FieldChoice,
+  inputProps,
+  inputStyle,
+  useEarlyWords,
+  useUnread,
+  type FieldBoxProps,
+}
