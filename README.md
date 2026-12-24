@@ -104,6 +104,14 @@ claude mcp add --transport http --scope user snug https://snugui.com/mcp
 
 Then ask for what you need. Your AI finds the right component, reads its settings and adds the code. It works with Claude, Cursor, Codex, Gemini and every other AI that knows MCP. [See how](https://snugui.com/start#ai)
 
+## A free skill for your AI
+
+```bash
+npx skills add snugui/snugui
+```
+
+It teaches Claude Code, Cursor, Codex and other agents to build calm, finished screens. What the one main button is, what an empty list says, how a table fits on a phone, and what to do instead of the mistakes AI makes most often. It helps in every project, also without Snug UI. [Read it first](skills/finished-ui/SKILL.md)
+
 ## There is more
 
 <a href="https://snugui.com/#pricing"><img alt="Snug Pro, with gantt charts, kanban boards, data tables and calendars" src=".github/pictures/pro.webp" width="100%"></a>
