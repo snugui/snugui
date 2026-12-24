@@ -23,3 +23,20 @@ export const useToday = (given?: string) =>
     () => given ?? day(new Date()),
     () => given ?? ""
   )
+
+const everyMinute = (tell: () => void) => {
+  // Often, as a laptop that wakes up is late. Only a new minute draws again.
+  const timer = setInterval(tell, 5000)
+  return () => clearInterval(timer)
+}
+
+/**
+ * The minute it is now, counted from 1970. It moves on by itself. A server is
+ * in another place and another moment, so there it is 0.
+ */
+export const useMinute = () =>
+  React.useSyncExternalStore(
+    everyMinute,
+    () => Math.floor(Date.now() / 60_000),
+    () => 0
+  )

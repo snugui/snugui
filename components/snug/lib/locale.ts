@@ -72,7 +72,7 @@ export const formatMoney = (value: number, locale: string, currency: string) =>
 /** "today", "morgen", "hace 3 días". */
 export const formatDistance = (
   amount: number,
-  unit: "day" | "week",
+  unit: "day" | "week" | "year",
   locale: string
 ) =>
   new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(amount, unit)

@@ -91,13 +91,17 @@ async function getItem(name) {
     if (free.ok) return free.json()
     if (free.status !== 404) throw trouble(free)
   }
-  const { items } = await getIndex()
+  const { items, pro } = await getIndex()
   const found = items.find((one) => one.name === name)
   if (!found) throw new Stop(suggest(name, items))
   const key = readKey()
   if (!key)
     throw new Stop(
-      `${found.title} is in Snug Pro. Try it here: ${SITE}${found.page}\n  Have a key? Then first: npx snugui key YOUR-KEY`
+      [
+        `${found.title} is in Snug Pro. Try it live: ${SITE}${found.page}`,
+        ...(pro ? [pro] : []),
+        "Have a key? Then first: npx snugui key YOUR-KEY",
+      ].join("\n  ")
     )
   const paid = await request(`/pro/r/${name}`, key)
   if (!paid.ok) throw trouble(paid)

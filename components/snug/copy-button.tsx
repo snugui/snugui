@@ -11,8 +11,8 @@ type CopyButtonProps = Omit<
   React.ComponentProps<typeof Button>,
   "onClick" | "children" | "loading" | "done"
 > & {
-  /** What ends up on the clipboard. */
-  text: string
+  /** What ends up on the clipboard. A function is only asked after a press. */
+  text: string | (() => string)
   /** Leave it out for only an icon. */
   children?: string
 }
@@ -45,7 +45,9 @@ function CopyButton({
       aria-label={children ? undefined : "Copy"}
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(text)
+          await navigator.clipboard.writeText(
+            typeof text === "function" ? text() : text
+          )
           setState("copied")
         } catch {
           setState("failed")

@@ -44,6 +44,7 @@ function Calendar({
   const say = (date: Date, options: Intl.DateTimeFormatOptions) =>
     formatDate(date, options, given?.code ?? locale)
   const day = useToday()
+  const first = props.weekStartsOn ?? firstWeekday(given?.code ?? locale)
   const today = props.today ?? (day ? new Date(`${day}T00:00`) : undefined)
   // Without a month to show, a server can't know which one. It keeps the place.
   const waiting = !today && !props.month && !props.defaultMonth
@@ -59,7 +60,10 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       locale={given}
-      weekStartsOn={firstWeekday(given?.code ?? locale)}
+      weekStartsOn={first}
+      // Weeks from Monday are ISO weeks, the first one has January 4 in it. The
+      // others are counted like in America, from the week with January 1.
+      firstWeekContainsDate={first === 1 ? 4 : 1}
       formatters={{
         formatCaption: (date) => say(date, { month: "long", year: "numeric" }),
         formatMonthDropdown: (date) => say(date, { month: "short" }),
@@ -205,7 +209,7 @@ const pieces: Partial<CustomComponents> = {
     void week
     return (
       <td {...props}>
-        <div className="flex size-(--cell-size) items-center justify-center text-center">
+        <div className="flex h-full min-h-(--cell-size) w-(--cell-size) items-center justify-center text-center">
           {children}
         </div>
       </td>

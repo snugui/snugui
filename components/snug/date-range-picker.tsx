@@ -15,7 +15,18 @@ import type { FieldOptions } from "@/components/snug/text-field"
 import { useBothRefs } from "@/components/snug/hooks/use-focus"
 import { useIsMobile } from "@/components/snug/hooks/use-mobile"
 import { useValue } from "@/components/snug/hooks/use-value"
-import { addDays, countDays, sayDates } from "@/components/snug/lib/dates"
+import {
+  addDays,
+  countDays,
+  sayDates,
+  weekOf,
+  type Dates,
+} from "@/components/snug/lib/dates"
+import {
+  capitalize,
+  firstWeekday,
+  isEnglish,
+} from "@/components/snug/lib/locale"
 import { cn } from "cn"
 import { useLocale } from "@/components/snug/locale-provider"
 
@@ -26,9 +37,14 @@ type DateRangePickerProps = Omit<FieldOptions, "required" | "ref"> & {
   value?: DayRange | null
   defaultValue?: DayRange | null
   onValueChange?: (value: DayRange | null) => void
-  /** What a day is called, e.g. "night". */
-  unit?: "day" | "night"
-  /** One press for the usual ones. The start and end count from today. */
+  /** With "night" it counts nights. With "week", one press takes a whole week. */
+  unit?: "day" | "night" | "week"
+  /**
+   * The day a week starts on, 1 for Monday. Comes from the country if left out.
+   * Weeks from Monday have the ISO week numbers.
+   */
+  weekStartsOn?: 0 | 1 | 6
+  /** One press for the usual ones. Counted in days from today, or in weeks. */
   presets?: { label: string; from: number; to: number }[]
   /** Days that can't be picked, as a list or a function that says yes or no. */
   blocked?: string[] | ((day: string) => boolean)
@@ -39,6 +55,21 @@ type DayRange = { from: string; to: string }
 
 /** "2026-06-03", the way servers like it. */
 const toDay = (date: Date) => format(date, "yyyy-MM-dd")
+
+/** "Week 27 of 2026". Your browser knows the word in every language. */
+function sayWeek(day: Date, first: 0 | 1 | 6, locale: string) {
+  const { number, year } = weekOf(day, first)
+  if (isEnglish(locale)) return `Week ${number} of ${year}`
+  const words = new Intl.DisplayNames(locale, { type: "dateTimeField" })
+  const word = capitalize(words.of("weekOfYear") ?? "", locale)
+  return `${word} ${number.toLocaleString(locale)}, ${year.toLocaleString(locale, { useGrouping: false })}`
+}
+
+/** Pointing at one day shows the week you would get. */
+const wholeWeeks = {
+  root: "w-full",
+  week: "mt-1 flex w-full [&:has(button:enabled:hover)_[role=gridcell]]:bg-foreground/5 [&_[role=gridcell]]:rounded-none [&_[role=gridcell]:last-child]:rounded-e-full [&_[role=rowheader]+[role=gridcell]]:rounded-s-full",
+}
 
 /** From one day to another, with how long that is. */
 function DateRangePicker({
@@ -52,11 +83,12 @@ function DateRangePicker({
   autoFocus,
   disabled,
   name,
-  placeholder = "Add dates",
+  placeholder,
   value: given,
   defaultValue = null,
   onValueChange,
   unit = "day",
+  weekStartsOn,
   presets = [],
   blocked,
 }: DateRangePickerProps) {
@@ -68,20 +100,38 @@ function DateRangePicker({
   // is where you point, so you see what you would get.
   const [draft, setDraft] = React.useState<{ start: Date; near?: Date }>()
   const mobile = useIsMobile()
+  const weekly = unit === "week"
+  const firstDay = weekStartsOn ?? firstWeekday(locale)
   const taken = (date: Date) =>
     Array.isArray(blocked)
       ? blocked.includes(toDay(date))
       : !!blocked?.(toDay(date))
+  const isFree = (range: Dates) =>
+    !Array.from({ length: countDays(range) }, (_, index) =>
+      addDays(range.from, index)
+    ).some(taken)
   /** From the start to a day, unless something in there is taken. */
   const reach = (day?: Date) => {
     if (!draft || !day) return
     const { start } = draft
     const range =
       day < start ? { from: day, to: start } : { from: start, to: day }
-    const days = Array.from({ length: countDays(range) }, (_, index) =>
-      addDays(range.from, index)
-    )
-    if (!days.some(taken)) return range
+    if (isFree(range)) return range
+  }
+  const finish = (range: Dates) => {
+    setValue({ from: toDay(range.from), to: toDay(range.to) })
+    setDraft(undefined)
+    setOpen(false)
+  }
+
+  /** What a shortcut stands for. Only a browser knows today. */
+  const fromToday = (one: { from: number; to: number }) => {
+    const [from, to] = [one.from, one.to].map((count) =>
+      addDays(new Date(), weekly ? count * 7 : count)
+    ) as [Date, Date]
+    return weekly
+      ? { from: weekOf(from, firstDay).from, to: weekOf(to, firstDay).to }
+      : { from, to }
   }
 
   const picked = value && { from: parseISO(value.from), to: parseISO(value.to) }
@@ -89,7 +139,12 @@ function DateRangePicker({
     ? (reach(draft.near) ?? { from: draft.start, to: draft.start })
     : picked
   const point = draft && ((near: Date) => setDraft({ ...draft, near }))
-  const count = dates ? countDays(dates) - (unit === "night" ? 1 : 0) : 0
+  const days = dates ? countDays(dates) : 0
+  const count = weekly
+    ? Math.round(days / 7)
+    : days - (unit === "night" ? 1 : 0)
+  // One week has a number. More of them are counted.
+  const week = weekly && count === 1
 
   return (
     <Popover
@@ -127,16 +182,18 @@ function DateRangePicker({
           </span>
           <span className="block h-7 truncate text-base/7 font-medium tracking-[-0.01em]">
             {dates ? (
-              sayDates(dates, locale)
+              sayDates(dates, locale, week ? false : undefined)
             ) : (
               <span className="font-normal tracking-normal text-muted-foreground">
-                {placeholder}
+                {placeholder ?? (weekly ? "Pick a week" : "Add dates")}
               </span>
             )}
           </span>
         </span>
         <span className="flex h-7 shrink-0 items-center text-sm text-muted-foreground tabular-nums">
-          {count ? (
+          {week ? (
+            sayWeek(dates!.from, firstDay, locale)
+          ) : count > 0 ? (
             `${count} ${unit}${count === 1 ? "" : "s"}`
           ) : (
             <CalendarIcon aria-hidden className="size-4.5" />
@@ -153,22 +210,10 @@ function DateRangePicker({
             {presets.map((one) => (
               <FieldChoice
                 key={one.label}
-                // Not over a day that is taken. Only a browser knows today.
-                disabled={
-                  open &&
-                  Array.from({ length: one.to - one.from + 1 }, (_, index) =>
-                    addDays(new Date(), one.from + index)
-                  ).some(taken)
-                }
+                // Not over a day that is taken.
+                disabled={open && !isFree(fromToday(one))}
                 className="disabled:pointer-events-none disabled:opacity-35"
-                onClick={() => {
-                  const today = new Date()
-                  setValue({
-                    from: toDay(addDays(today, one.from)),
-                    to: toDay(addDays(today, one.to)),
-                  })
-                  setOpen(false)
-                }}
+                onClick={() => finish(fromToday(one))}
               >
                 {one.label}
               </FieldChoice>
@@ -178,21 +223,27 @@ function DateRangePicker({
         <Calendar
           mode="range"
           autoFocus
-          numberOfMonths={mobile ? 1 : 2}
-          showOutsideDays={false}
+          numberOfMonths={mobile || weekly ? 1 : 2}
+          showOutsideDays={weekly}
+          showWeekNumber={weekly}
+          weekStartsOn={firstDay}
+          classNames={weekly ? wholeWeeks : undefined}
           defaultMonth={picked?.from}
           selected={dates ?? undefined}
-          disabled={blocked ? taken : undefined}
+          disabled={
+            blocked
+              ? (day) => (weekly ? !isFree(weekOf(day, firstDay)) : taken(day))
+              : undefined
+          }
           onDayMouseEnter={point}
           onDayFocus={point}
           onSelect={(_, day) => {
+            if (weekly) return finish(weekOf(day, firstDay))
             const range = reach(day)
             // The first press is the start. So is one that can't be the end.
             if (!range) return setDraft({ start: day })
             if (unit === "night" && countDays(range) < 2) return
-            setValue({ from: toDay(range.from), to: toDay(range.to) })
-            setDraft(undefined)
-            setOpen(false)
+            finish(range)
           }}
         />
       </PopoverContent>

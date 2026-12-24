@@ -1,6 +1,6 @@
 {
   "name": "snugui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Add React components for Tailwind CSS to your project with npx snugui add button. Works with Next.js, Vite and next to shadcn/ui.",
   "type": "module",
   "bin": {

@@ -17,6 +17,8 @@ type SelectFieldOption = {
   description?: string
   /** In front of the name, e.g. a flag, a face or an icon. */
   leading?: React.ReactNode
+  /** On the right, e.g. a price or a time. */
+  trailing?: React.ReactNode
   disabled?: boolean
 }
 
@@ -144,6 +146,7 @@ const reading = {
 
 /** The closed field: its name, and what is picked. */
 function Box({
+  as: Trigger = Combobox.Trigger,
   labelId,
   label,
   error,
@@ -154,11 +157,13 @@ function Box({
   children,
   ...props
 }: Pick<FieldOptions, "label" | "error" | "look" | "motion"> & {
+  /** What opens it, when that isn't a combobox. */
+  as?: React.ComponentType<React.ComponentProps<"button">>
   labelId: string
   count?: number
 } & React.ComponentProps<"button">) {
   return (
-    <Combobox.Trigger
+    <Trigger
       data-look={look}
       data-motion={motion}
       aria-labelledby={`${labelId} ${labelId}-value`}
@@ -201,7 +206,7 @@ function Box({
         )}
         <ChevronDownIcon className="size-4.5 text-muted-foreground transition-transform duration-200 group-data-popup-open/pick:rotate-180 motion-reduce:transition-none" />
       </span>
-    </Combobox.Trigger>
+    </Trigger>
   )
 }
 
@@ -223,7 +228,8 @@ function List({
   footer,
 }: Pick<SharedProps, "label" | "search" | "empty"> & {
   labelId: string
-  source: ReturnType<typeof useOptions>
+  source: Pick<ReturnType<typeof useOptions>, "text"> &
+    Partial<ReturnType<typeof useOptions>>
   tick?: boolean
   isOff?: (option: SelectFieldOption) => boolean
   footer?: React.ReactNode
@@ -314,6 +320,7 @@ function List({
                     <CheckIcon className="size-4" />
                   </Combobox.ItemIndicator>
                 )}
+                {option.trailing}
               </Combobox.Item>
             )}
           </Combobox.List>
@@ -518,6 +525,10 @@ function MultiSelect({
 
 export {
   MultiSelect,
+  // For fields of your own that look the same, like the time zones.
+  Box as SelectBox,
+  List as SelectList,
+  Placeholder as SelectPlaceholder,
   SelectField,
   type MultiSelectProps,
   type SelectFieldOption,
