@@ -96,7 +96,8 @@ function CommandMenu({
       title="Command menu"
       description="Type to find a page or something to do"
     >
-      <Command loop filter={score}>
+      {/* Ctrl and K closes the menu again, and doesn't go one line up. */}
+      <Command loop filter={score} vimBindings={false}>
         <CommandInput placeholder={placeholder} />
         <Count />
         <CommandList>

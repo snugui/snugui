@@ -22,6 +22,10 @@ type TagInputProps = FieldOptions & {
   max?: number
 }
 
+/** What stands between two tags in a list from somewhere else. */
+const marks = /[,;\n\t]/
+const split = (text: string) => text.split(marks)
+
 /** Free words. Enter or a comma adds one, and pasting a list adds them all. */
 function TagInput({
   label,
@@ -52,9 +56,9 @@ function TagInput({
     () => setText("")
   )
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
-  const add = (words: string) => {
+  const add = (words: string[]) => {
     const next = [...tags]
-    for (const word of words.split(/[,\n\t]/).map((one) => one.trim()))
+    for (const word of words.map((one) => one.trim()))
       if (word && next.length < max && !next.some((tag) => same(tag, word)))
         next.push(word)
     if (next.length !== tags.length) setTags(next)
@@ -82,7 +86,7 @@ function TagInput({
       onBlur={(event) => {
         // Going on to an idea isn't leaving. The half word isn't a tag then.
         if (text.trim() && !event.currentTarget.contains(event.relatedTarget))
-          add(text)
+          add(split(text))
       }}
       answer={
         full ? (
@@ -92,7 +96,7 @@ function TagInput({
         ) : offered.length ? (
           <div className="flex flex-wrap gap-1.5">
             {offered.map((idea) => (
-              <FieldChoice key={idea} onClick={() => add(idea)}>
+              <FieldChoice key={idea} onClick={() => add([idea])}>
                 {idea}
               </FieldChoice>
             ))}
@@ -123,26 +127,28 @@ function TagInput({
           ref={ref}
           autoFocus={autoFocus}
           autoComplete="off"
+          // One tag is enough. The words in the field aren't a tag yet.
+          required={required && !tags.length}
           aria-required={required}
           readOnly={full}
           placeholder={tags.length ? undefined : placeholder}
           value={text}
           onChange={(event) => {
             const next = event.target.value
-            if (next.includes(",")) add(next)
+            if (next.includes(",")) add(split(next))
             else setText(next)
           }}
           onPaste={(event) => {
             const pasted = event.clipboardData.getData("text")
-            if (!/[,\n\t]/.test(pasted)) return
+            if (!marks.test(pasted)) return
             event.preventDefault()
-            add(text + pasted)
+            add(split(text + pasted))
           }}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return
             if (event.key === "Enter" && text.trim()) {
               event.preventDefault()
-              add(text)
+              add(split(text))
             }
             if (event.key === "Backspace" && !text && tags.length)
               setTags(tags.slice(0, -1))

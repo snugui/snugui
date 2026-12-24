@@ -8,6 +8,7 @@ import {
   FieldChoice,
   inputProps,
   inputStyle,
+  useUnread,
 } from "@/components/snug/field-box"
 import { useLocale } from "@/components/snug/locale-provider"
 import type { FieldOptions } from "@/components/snug/text-field"
@@ -118,6 +119,7 @@ function CurrencyInput({
       : value !== null && value < min
         ? `${label} has to be at least ${say(min)}`
         : undefined
+  useUnread(inputId, outside)
   const problem = error ?? outside
   const written = text ?? (value === null ? "" : show(value))
 

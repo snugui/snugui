@@ -28,6 +28,7 @@ export function NotificationBell({
   className,
   ...props
 }: NotificationBellProps) {
+  const [open, setOpen] = React.useState(false)
   const [read, setRead] = React.useState<string[]>([])
   const [given, setGiven] = React.useState<Record<string, NotificationAction>>(
     {}
@@ -55,7 +56,13 @@ export function NotificationBell({
   const fresh = shown.filter((item) => item.unread).length
 
   return (
-    <Popover onOpenChange={(open) => !open && setSettled(given)}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setSettled(given)
+      }}
+    >
       <PopoverTrigger
         render={
           <Button
@@ -104,6 +111,9 @@ export function NotificationBell({
             onOpen &&
             ((item) => {
               markRead(item.id)
+              // Most of the time this leads to another page.
+              setOpen(false)
+              setSettled(given)
               onOpen(item)
             })
           }

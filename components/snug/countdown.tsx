@@ -31,7 +31,7 @@ function Countdown({
 }: CountdownProps & {
   /** How lively it is. The nearest setting wins. */ motion?: Motion
 }) {
-  const end = Math.floor(to.getTime() / 1000)
+  const end = Math.ceil(to.getTime() / 1000)
   // The server doesn't know what time it is for you, so it says nothing.
   const now = React.useSyncExternalStore(everySecond, second, () => null)
   const left = now === null ? null : Math.max(0, end - now)

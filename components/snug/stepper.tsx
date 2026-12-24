@@ -29,7 +29,6 @@ function Stepper({
   return (
     <div data-snug="stepper" className="@container/steps w-full">
       <ol
-        data-snug="stepper"
         className={cn("flex items-center", className)}
         data-motion={motion}
         {...props}

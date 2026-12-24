@@ -115,7 +115,7 @@ export function ResetPasswordForm({
           label="Code from your email"
           onCheck={(code) => onCheck(email.trim(), code)}
           onDone={() => goTo("password")}
-          onResend={() => void onSend(email)}
+          onResend={async () => void (await onSend(email))}
         />
       )}
       {step === "password" && (

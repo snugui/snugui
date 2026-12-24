@@ -35,7 +35,7 @@ export function LoginForm({
   const form = React.useRef<HTMLFormElement>(null)
   const wrongEmail = tried && !isEmail(email) ? "Write a full email" : undefined
   const wrongPassword =
-    problem ?? (tried && !password ? "Your password is missing" : undefined)
+    problem || (tried && !password ? "Your password is missing" : undefined)
 
   return (
     <form

@@ -55,7 +55,7 @@ function AnimatedText({
       data-snug="animated-number"
       // Numbers read from left to right everywhere.
       dir="ltr"
-      className={cn("inline-flex tabular-nums", className)}
+      className={cn("inline-flex whitespace-pre tabular-nums", className)}
       data-motion={motion}
       {...props}
     >

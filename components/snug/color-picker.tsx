@@ -61,7 +61,9 @@ function ColorPicker({
     () => setText(undefined)
   )
   const both = useBothRefs(root, ref)
-  const hex = parseHex(value) ?? "#000000"
+  // Nothing picked is not the same as black.
+  const real = parseHex(value)
+  const hex = real ?? "#000000"
   // Grey and black have no hue of their own, so remember the last one.
   const [kept, setKept] = React.useState<Hsv>(() => hexToHsv(hex))
   const hsv = hsvToHex(kept) === hex ? kept : hexToHsv(hex)
@@ -118,19 +120,32 @@ function ColorPicker({
               error ? "text-negative" : "text-muted-foreground"
             )}
           >
+            {error && <span className="sr-only">{label}: </span>}
             {error ?? label}
           </span>
-          <span className="block h-7 text-base/7 font-medium tracking-[-0.01em] uppercase tabular-nums">
-            {hex}
+          <span
+            className={cn(
+              "block h-7 text-base/7 tabular-nums",
+              real
+                ? "font-medium tracking-[-0.01em] uppercase"
+                : "text-muted-foreground"
+            )}
+          >
+            {real ?? "Pick one"}
           </span>
         </span>
         <span
           aria-hidden
-          style={{ backgroundColor: hex }}
+          style={{ backgroundColor: real ?? undefined }}
           className="size-11 rounded-xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
         />
         {name && (
-          <input type="hidden" disabled={disabled} name={name} value={hex} />
+          <input
+            type="hidden"
+            disabled={disabled}
+            name={name}
+            value={real ?? ""}
+          />
         )}
       </PopoverTrigger>
       <PopoverContent

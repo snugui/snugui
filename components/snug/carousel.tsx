@@ -98,15 +98,23 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (readKey(event) === "ArrowLeft") {
+      // In a field on a slide, the arrows move the cursor.
+      const inside = event.target as HTMLElement
+      if (inside.closest("input, textarea, select, [contenteditable=true]"))
+        return
+      const [back, on] =
+        orientation === "vertical"
+          ? ["ArrowUp", "ArrowDown"]
+          : ["ArrowLeft", "ArrowRight"]
+      if (readKey(event) === back) {
         event.preventDefault()
         scrollPrev()
-      } else if (readKey(event) === "ArrowRight") {
+      } else if (readKey(event) === on) {
         event.preventDefault()
         scrollNext()
       }
     },
-    [scrollPrev, scrollNext]
+    [scrollPrev, scrollNext, orientation]
   )
 
   React.useEffect(() => {

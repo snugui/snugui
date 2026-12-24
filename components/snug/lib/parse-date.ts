@@ -81,7 +81,8 @@ export const toISO = (date: Date) => date.toISOString().slice(0, 10)
 
 export function fromISO(text: string) {
   const date = new Date(`${text}T00:00:00Z`)
-  return Number.isNaN(date.getTime()) ? null : date
+  // "2026-02-30" would turn into a day in March.
+  return Number.isNaN(date.getTime()) || toISO(date) !== text ? null : date
 }
 
 /** Refuses days that don't exist, like February 30. */

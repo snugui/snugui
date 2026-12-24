@@ -147,8 +147,10 @@ function ImageGallery({
                 )
               }}
               className={cn(
-                "max-h-full max-w-full touch-pan-y overflow-hidden rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white",
-                close ? "cursor-zoom-out" : "cursor-zoom-in"
+                "max-h-full max-w-full overflow-hidden rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white",
+                close
+                  ? "cursor-zoom-out touch-none"
+                  : "cursor-zoom-in touch-pan-y"
               )}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

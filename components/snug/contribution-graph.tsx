@@ -36,7 +36,8 @@ function ContributionGraph({
   const { locale } = useLocale()
   const first = parseISO(start)
   const before = (first.getDay() - firstWeekday(locale) + 7) % 7
-  const best = days.indexOf(Math.max(...days))
+  // A year with nothing in it has no best day.
+  const best = days.some(Boolean) ? days.indexOf(Math.max(...days)) : undefined
   const [at, setAt] = React.useState<number>()
   const grid = React.useRef<HTMLDivElement>(null)
   const top = Math.max(1, ...days)
@@ -73,13 +74,17 @@ function ContributionGraph({
           aria-live="polite"
           className="text-sm text-muted-foreground tabular-nums"
         >
-          {say(days[read] ?? 0)} on{" "}
-          {formatDate(
-            addDays(first, read),
-            { month: "long", day: "numeric", year: "numeric" },
-            locale
+          {read !== undefined && (
+            <>
+              {say(days[read] ?? 0)} on{" "}
+              {formatDate(
+                addDays(first, read),
+                { month: "long", day: "numeric", year: "numeric" },
+                locale
+              )}
+              {at === undefined && ", the best day"}
+            </>
           )}
-          {at === undefined && ", the best day"}
         </span>
       </div>
       {/* On a phone it opens at the end, where the latest days are. */}
@@ -114,7 +119,7 @@ function ContributionGraph({
                 }[event.key] ?? 0
               if (!by) return
               event.preventDefault()
-              setAt(Math.min(days.length - 1, Math.max(0, read + by)))
+              setAt(Math.min(days.length - 1, Math.max(0, (read ?? 0) + by)))
             }}
             style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}
             className="grid grid-flow-col grid-rows-7 gap-[3px] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-(--look-ground,var(--card))"

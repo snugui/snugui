@@ -3,13 +3,15 @@
 import * as React from "react"
 
 import type { NavLink } from "@/components/snug/blocks/sidebar-nav"
+import { Link } from "@/components/snug/link"
 import { cn } from "cn"
 
 type MobileTabBarProps = Omit<React.ComponentProps<"nav">, "children"> & {
   /** Three to five. More don't fit under a thumb. */
   links: NavLink[]
   activeId: string
-  onNavigate: (id: string) => void
+  /** Not needed when every link has its own `href`. */
+  onNavigate?: (id: string) => void
 }
 
 /** The menu for phones, right under the thumb. */
@@ -47,17 +49,18 @@ export function MobileTabBar({
             <span className="h-8 w-14 rounded-full bg-foreground/8" />
           </li>
         )}
-        {links.map((link) => (
-          <li key={link.id}>
-            <button
-              type="button"
-              aria-current={link.id === activeId ? "page" : undefined}
-              onClick={() => onNavigate(link.id)}
-              className={cn(
-                "relative flex h-16 w-full flex-col items-center gap-1 pt-2 text-[11px] font-medium text-muted-foreground transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-5",
-                link.id === activeId && "text-foreground"
-              )}
-            >
+        {links.map((link) => {
+          const press = {
+            "aria-current":
+              link.id === activeId ? ("page" as const) : undefined,
+            onClick: () => onNavigate?.(link.id),
+            className: cn(
+              "relative flex h-16 w-full flex-col items-center gap-1 pt-2 text-[11px] font-medium text-muted-foreground transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-5",
+              link.id === activeId && "text-foreground"
+            ),
+          }
+          const inside = (
+            <>
               <span className="relative grid h-8 w-14 place-items-center">
                 {link.icon}
                 {!!link.count && (
@@ -73,9 +76,22 @@ export function MobileTabBar({
               {!!link.count && (
                 <span className="sr-only">, {link.count} new</span>
               )}
-            </button>
-          </li>
-        ))}
+            </>
+          )
+          return (
+            <li key={link.id}>
+              {link.href ? (
+                <Link href={link.href} {...press}>
+                  {inside}
+                </Link>
+              ) : (
+                <button type="button" {...press}>
+                  {inside}
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )

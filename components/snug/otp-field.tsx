@@ -40,7 +40,7 @@ type OtpFieldProps = {
   /** Where the code went, e.g. "Sent to the phone ending in 28". */
   description?: string
   /** Sends a new code. The wait starts again each time. */
-  onResend?: () => void
+  onResend?: () => void | Promise<void>
   /** Seconds before a new code can be sent. */
   resendDelay?: number
   name?: string
@@ -105,7 +105,7 @@ function OtpField({
   )
   // Many numbers at once come in one after the other.
   const [many, setMany] = React.useState(false)
-  const error = problem ?? wrong
+  const error = problem || wrong
   const off = disabled || phase !== "typing"
   const done = phase === "done"
   const [left, setLeft] = React.useState(resendDelay)
@@ -333,7 +333,7 @@ function OtpField({
           role={error ? "alert" : undefined}
           className={cn(error && "text-negative")}
         >
-          {error ?? (!done && description)}
+          {error || (!done && description)}
         </span>
         {onResend &&
           !done &&
@@ -345,9 +345,16 @@ function OtpField({
           ) : (
             <button
               type="button"
-              onClick={() => {
-                onResend()
+              onClick={async () => {
                 setLeft(resendDelay)
+                setWrong(undefined)
+                try {
+                  await onResend()
+                } catch (reason) {
+                  // Nothing went out, so nobody has to wait for the next try.
+                  setLeft(0)
+                  setWrong(explain(reason, "No code went out. Try again."))
+                }
               }}
               className="rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >

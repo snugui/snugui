@@ -345,13 +345,18 @@ function SelectField({
   const [value, setValue, root] = useValue(given, defaultValue, onValueChange)
   const both = useBothRefs(root, ref)
   const source = useOptions(options, loadOptions)
-  const picked = source.all.find((option) => option.value === value) ?? null
+  const picked =
+    source.all.find((option) => option.value === value) ??
+    // Your server hasn't sent it yet. It stays picked, or a save would lose it.
+    (loadOptions && value ? { value, label: value } : null)
   return (
     <Combobox.Root
       items={loadOptions ? source.found : options}
       filteredItems={source.found}
       value={picked}
-      onValueChange={(option) => option && setValue(option.value)}
+      onValueChange={(option) =>
+        option && option.value !== value && setValue(option.value)
+      }
       inputValue={source.text}
       onInputValueChange={source.onText}
       onOpenChange={source.onOpen}
@@ -414,9 +419,12 @@ function MultiSelect({
   // In a long list, what you picked before is on top when you come back.
   const [first, setFirst] = React.useState(value)
 
-  const picked = value
-    .map((one) => source.all.find((option) => option.value === one))
-    .filter((option) => option !== undefined)
+  const picked = value.flatMap((one) => {
+    const option = source.all.find((option) => option.value === one)
+    if (option) return [option]
+    // Your server hasn't sent it yet. It stays picked, or a save would lose it.
+    return loadOptions ? [{ value: one, label: one }] : []
+  })
   const isFirst = (option: SelectFieldOption) =>
     Number(search && first.includes(option.value))
   const found = source.found.toSorted((one, two) => isFirst(two) - isFirst(one))

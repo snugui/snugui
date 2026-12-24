@@ -7,6 +7,7 @@ import { Button } from "@/components/snug/button"
 import { useBothRefs } from "@/components/snug/hooks/use-focus"
 import { useGlide } from "@/components/snug/hooks/use-glide"
 import { useFormReset } from "@/components/snug/hooks/use-value"
+import { explain } from "@/components/snug/lib/explain"
 import type { Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 import { cn } from "cn"
@@ -184,10 +185,7 @@ function FileUpload({
       if (stop.signal.aborted) return
       patch(item.id, {
         state: "failed",
-        problem:
-          error instanceof Error && error.message
-            ? error.message
-            : "Didn't go through",
+        problem: explain(error, "Didn't go through"),
       })
     }
   }

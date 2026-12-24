@@ -13,11 +13,17 @@ export const defaultLocale: LocaleSettings = {
 
 export const isEnglish = (locale: string) => /^en\b/i.test(locale)
 
-/** Making one of these is slow, and a calendar asks for hundreds. */
+/**
+ * Making one of these is slow, and a calendar asks for hundreds. Every month in
+ * the kit is a month from January to December, also where Persian or Thai
+ * calendars are common, so the words have to be too.
+ */
 const kept = new Map<string, Intl.DateTimeFormat>()
 function dateFormat(locale: string, options: Intl.DateTimeFormatOptions) {
   const name = locale + JSON.stringify(options)
-  const found = kept.get(name) ?? new Intl.DateTimeFormat(locale, options)
+  const found =
+    kept.get(name) ??
+    new Intl.DateTimeFormat(locale, { calendar: "gregory", ...options })
   kept.set(name, found)
   return found
 }
@@ -88,6 +94,9 @@ export function readNumber(text: string, locale: string) {
     !text.includes(decimal)
   )
     text = text.replace(".", decimal)
+  // The other way round, "12,5" in English is a decimal, "1,234" isn't.
+  if (decimal === "." && /^[^.,]*,(?!\d{3}$)\d+$/.test(text))
+    text = text.replace(",", ".")
   return [...text]
     .map((letter) => {
       const digit = digits.indexOf(letter)

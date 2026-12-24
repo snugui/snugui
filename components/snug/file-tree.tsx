@@ -46,6 +46,10 @@ function flatten(
   ])
 }
 
+/** A button or a link of yours in `trailing` keeps its own presses and keys. */
+const isOwn = (event: React.SyntheticEvent<HTMLElement>) =>
+  !!(event.target as HTMLElement).closest("button, a, input, select")
+
 /** Folders inside folders. The arrow keys work the way they do on a computer. */
 function FileTree({
   motion,
@@ -104,11 +108,13 @@ function FileTree({
             aria-selected={node.id === value}
             tabIndex={node.id === stop ? 0 : -1}
             onFocus={() => setNear(node.id)}
-            onClick={() => {
+            onClick={(event) => {
+              if (isOwn(event)) return
               if (folder) toggle(node.id)
               else setValue(node.id)
             }}
             onKeyDown={(event) => {
+              if (isOwn(event)) return
               const moves: Record<string, () => void> = {
                 ArrowDown: () => go(index + 1),
                 ArrowUp: () => go(index - 1),

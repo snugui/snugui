@@ -7,6 +7,7 @@ import { Spinner } from "@/components/snug/spinner"
 import type { Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 import { isRtl, readKey } from "@/components/snug/lib/direction"
+import { explain } from "@/components/snug/lib/explain"
 import { cn } from "cn"
 
 type SlideToConfirmProps = {
@@ -36,6 +37,7 @@ function SlideToConfirm({
   const [part, setPart] = React.useState(0)
   const [moving, setMoving] = React.useState(false)
   const [state, setState] = React.useState<"busy" | "done">()
+  const [problem, setProblem] = React.useState<string>()
   const box = React.useRef<HTMLDivElement>(null)
   const start = React.useRef(0)
   const way = React.useRef(1)
@@ -50,10 +52,12 @@ function SlideToConfirm({
     setMoving(false)
     setPart(1)
     setState("busy")
+    setProblem(undefined)
     try {
       await onDone()
       setState("done")
-    } catch {
+    } catch (error) {
+      setProblem(explain(error))
       setState(undefined)
       setPart(0)
     }
@@ -143,6 +147,14 @@ function SlideToConfirm({
       <span role="status" className="sr-only">
         {state === "done" && doneText}
       </span>
+      {problem && (
+        <p
+          role="alert"
+          className="absolute inset-x-5 top-full mt-2 text-center text-sm text-negative"
+        >
+          {problem}
+        </p>
+      )}
     </div>
   )
 }

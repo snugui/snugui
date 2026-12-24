@@ -3,7 +3,12 @@
 import * as React from "react"
 import { EyeIcon, EyeOffIcon } from "lucide-react"
 
-import { FieldBox, inputProps, inputStyle } from "@/components/snug/field-box"
+import {
+  FieldBox,
+  inputProps,
+  inputStyle,
+  useUnread,
+} from "@/components/snug/field-box"
 import type { FieldOptions } from "@/components/snug/text-field"
 import { useValue } from "@/components/snug/hooks/use-value"
 import { judgePassword } from "@/components/snug/lib/password"
@@ -55,6 +60,9 @@ function PasswordInput({
     () => setShown(false)
   )
   const { level, title, next } = judgePassword(value, minLength)
+  // Nobody can log in with a rule that came later, so only for a new one.
+  const short = showStrength && !!value && value.length < minLength
+  useUnread(inputId, short ? `At least ${minLength} letters` : undefined)
   const Eye = shown ? EyeOffIcon : EyeIcon
 
   return (

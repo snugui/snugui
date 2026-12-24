@@ -6,9 +6,20 @@ type Named = { name: string }
 const safe = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 /** The whole name, so "@Annabel" isn't "@Ann". */
 const whole = (name: string) => `@${safe(name)}(?![\\p{L}\\p{N}])`
+/** The longest first, so "@Ann Lee" isn't "@Ann" either. */
+const anyOf = (all: Named[]) =>
+  all
+    .map((one) => one.name)
+    .toSorted((one, two) => two.length - one.length)
+    .map(whole)
+    .join("|")
 
-export const isMentioned = (text: string, name: string) =>
-  new RegExp(whole(name), "u").test(text)
+/** Everyone who is named after an "@", in the order of your list. */
+export function findMentioned<Item extends Named>(text: string, all: Item[]) {
+  if (!all.length) return []
+  const found = new Set(text.match(new RegExp(anyOf(all), "gu")))
+  return all.filter((one) => found.has(`@${one.name}`))
+}
 
 /**
  * Finds what someone means after an "@" or a "/" in a text, and writes it for
@@ -73,7 +84,7 @@ export function useMention<Item extends Named>({
   // Every second part is a name, so it can have a color.
   const names = [
     ...commands.map((one) => `^/${safe(one.name)}(?=\\s|$)`),
-    ...mentions.map((one) => whole(one.name)),
+    ...(mentions.length ? [anyOf(mentions)] : []),
   ]
   const parts = names.length
     ? value.split(new RegExp(`(${names.join("|")})`, "u"))
@@ -88,7 +99,7 @@ export function useMention<Item extends Named>({
     pick,
     point: setAt,
     close: () => setSpot(undefined),
-    mentioned: mentions.filter((one) => isMentioned(value, one.name)),
+    mentioned: findMentioned(value, mentions),
     field: {
       ref: input,
       role: "combobox",

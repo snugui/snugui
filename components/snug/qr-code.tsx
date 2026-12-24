@@ -40,7 +40,8 @@ function QrCode({
       data-snug="qr-code"
       role="img"
       aria-label={label}
-      viewBox={`-3 -3 ${size + 6} ${size + 6}`}
+      // The white edge scanners need is four dots wide.
+      viewBox={`-4 -4 ${size + 8} ${size + 8}`}
       // Phones need dark on light, so it stays like this in dark mode too.
       className={cn("size-44 rounded-2xl bg-white text-black", className)}
       data-motion={motion}
