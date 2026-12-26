@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import {
   DayPicker,
   getDefaultClassNames,
   type CustomComponents,
   type DayButton,
+  type DropdownProps,
 } from "react-day-picker"
 
 import { Button, buttonVariants } from "@/components/snug/button"
@@ -15,6 +17,12 @@ import {
   ChevronRightIcon,
   ChevronDownIcon,
 } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+} from "@/components/snug/select"
 import { useToday } from "@/components/snug/hooks/use-browser"
 import { useLocale } from "@/components/snug/locale-provider"
 import {
@@ -116,14 +124,6 @@ function Calendar({
           "flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium",
           defaultClassNames.dropdowns
         ),
-        dropdown_root: cn(
-          "relative rounded-(--cell-radius)",
-          defaultClassNames.dropdown_root
-        ),
-        dropdown: cn(
-          "absolute inset-0 bg-popover opacity-0",
-          defaultClassNames.dropdown
-        ),
         caption_label: cn(
           "font-medium select-none",
           captionLayout === "label"
@@ -204,6 +204,7 @@ const pieces: Partial<CustomComponents> = {
     return <Arrow className={cn("size-4", className)} />
   },
   DayButton: CalendarDayButton,
+  Dropdown: CalendarDropdown,
   WeekNumber: ({ children, week, ...props }) => {
     // Not for the page, only for you if you make your own.
     void week
@@ -215,6 +216,54 @@ const pieces: Partial<CustomComponents> = {
       </td>
     )
   },
+}
+
+/** The month or the year in the title. A press opens all of them. */
+function CalendarDropdown({
+  options = [],
+  value,
+  onChange,
+  disabled,
+  "aria-label": label,
+}: DropdownProps) {
+  return (
+    <Select
+      value={Number(value)}
+      disabled={disabled}
+      onValueChange={(next) =>
+        // The calendar only reads the value of it.
+        onChange?.({
+          target: { value: String(next) },
+        } as React.ChangeEvent<HTMLSelectElement>)
+      }
+    >
+      <SelectPrimitive.Trigger
+        aria-label={label}
+        // Above the bar with the two arrows, which reaches over the title.
+        className="relative flex h-8 cursor-(--cursor) items-center gap-1 rounded-(--cell-radius) ps-2.5 pe-2 text-sm font-medium tabular-nums transition-colors duration-150 outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-popup-open:bg-foreground/6 motion-reduce:transition-none"
+      >
+        {options.find((one) => one.value === Number(value))?.label}
+        <ChevronDownIcon
+          aria-hidden
+          className="size-3.5 text-muted-foreground"
+        />
+      </SelectPrimitive.Trigger>
+      <SelectContent alignItemWithTrigger={false} className="max-h-72 min-w-28">
+        <SelectGroup>
+          {options.map((one) => (
+            <SelectItem
+              key={one.value}
+              value={one.value}
+              disabled={one.disabled}
+              className="tabular-nums"
+            >
+              {one.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
 }
 
 function CalendarDayButton({

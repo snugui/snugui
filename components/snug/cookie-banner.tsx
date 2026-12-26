@@ -93,14 +93,17 @@ function CookieBanner({
             >
               That&apos;s fine
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="col-span-2"
-              onClick={() => setPicking(true)}
-            >
-              Let me choose
-            </Button>
+            {/* With only one, yes and no have said it all. */}
+            {categories.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="col-span-2"
+                onClick={() => setPicking(true)}
+              >
+                Let me choose
+              </Button>
+            )}
           </>
         )}
       </div>

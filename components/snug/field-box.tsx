@@ -124,7 +124,10 @@ function FieldBox({
         className="flex cursor-text items-end gap-3 px-5 pt-3 pb-3.5"
         // The whole box is the target, not only the words in it.
         onMouseDown={(event) => {
-          if ((event.target as HTMLElement).closest(inside)) return
+          const target = event.target as HTMLElement
+          // An open list is drawn somewhere else, but its presses come by too.
+          if (!event.currentTarget.contains(target) || target.closest(inside))
+            return
           event.preventDefault()
           document.getElementById(inputId)?.focus()
         }}

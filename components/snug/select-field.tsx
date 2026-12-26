@@ -60,15 +60,15 @@ type MultiSelectProps = SharedProps & {
 }
 
 /** The options you gave, or the ones your server sends. */
-function useOptions(
-  options: SelectFieldOption[],
-  load: SharedProps["loadOptions"]
+function useOptions<Option extends SelectFieldOption>(
+  options: Option[],
+  load?: (text: string, signal: AbortSignal) => Promise<Option[]>
 ) {
   const [text, setText] = React.useState("")
   const [state, setState] = React.useState<"ready" | "busy" | "failed">("ready")
-  const [list, setList] = React.useState<SelectFieldOption[]>([])
+  const [list, setList] = React.useState<Option[]>([])
   // Every option that was ever here, so what you picked keeps its name.
-  const [known, setKnown] = React.useState<SelectFieldOption[]>([])
+  const [known, setKnown] = React.useState<Option[]>([])
   const { contains, startsWith } = Combobox.useFilter({ sensitivity: "base" })
   const wait = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const stop = React.useRef<AbortController>(undefined)
@@ -102,7 +102,10 @@ function useOptions(
       }
     }, later)
   }
-  /** Names that start with it are first, then the ones that only have it. */
+  /**
+   * Names that start with it are first, then the ones that only have it, and
+   * then the ones with every word somewhere, in any order.
+   */
   const find = (words: string) =>
     options
       .map((option) => {
@@ -111,7 +114,11 @@ function useOptions(
           ? 3
           : contains(label, words)
             ? 2
-            : Number(contains(description, words))
+            : Number(
+                words
+                  .split(/\s+/)
+                  .every((word) => contains(`${label} ${description}`, word))
+              )
         return { option, score }
       })
       .filter(({ score }) => score > 0)
@@ -226,19 +233,29 @@ function List({
   tick = false,
   isOff = (option) => !!option.disabled,
   footer,
-}: Pick<SharedProps, "label" | "search" | "empty"> & {
-  labelId: string
-  source: Pick<ReturnType<typeof useOptions>, "text"> &
-    Partial<ReturnType<typeof useOptions>>
-  tick?: boolean
-  isOff?: (option: SelectFieldOption) => boolean
-  footer?: React.ReactNode
-}) {
+  anchor,
+  finalFocus,
+}: Pick<SharedProps, "label" | "search" | "empty"> &
+  Pick<Combobox.Popup.Props, "finalFocus"> & {
+    /** What it lines up with, when that isn't what opens it. */
+    anchor?: Combobox.Positioner.Props["anchor"]
+    labelId: string
+    source: Pick<ReturnType<typeof useOptions>, "text"> &
+      Partial<ReturnType<typeof useOptions>>
+    tick?: boolean
+    isOff?: (option: SelectFieldOption) => boolean
+    footer?: React.ReactNode
+  }) {
   return (
     <Combobox.Portal>
-      <Combobox.Positioner sideOffset={8} className="z-50 outline-none">
+      <Combobox.Positioner
+        anchor={anchor}
+        sideOffset={8}
+        className="z-50 outline-none"
+      >
         <Combobox.Popup
           aria-labelledby={labelId}
+          finalFocus={finalFocus}
           className="flex max-h-[min(24rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) min-w-56 origin-(--transform-origin) flex-col overflow-hidden rounded-[18px] floating transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none"
         >
           {/* A short list hides it until you type. The keys live in here. */}
@@ -530,6 +547,8 @@ export {
   List as SelectList,
   Placeholder as SelectPlaceholder,
   SelectField,
+  // For a search of your own, on the spot or on a server.
+  useOptions,
   type MultiSelectProps,
   type SelectFieldOption,
   type SelectFieldProps,

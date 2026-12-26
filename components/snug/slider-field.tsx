@@ -18,6 +18,11 @@ type SliderFieldProps = {
   value?: number
   defaultValue?: number
   onValueChange?: (value: number) => void
+  /**
+   * How much is used already, for a limit people set. It lies in the bar, and
+   * the handle shows where it stops. Say it in words with `renderHint`.
+   */
+  used?: number
   min?: number
   max?: number
   step?: number
@@ -40,6 +45,7 @@ function SliderField({
   label,
   formatValue,
   renderHint,
+  used,
   min = 0,
   max = 100,
   step = 1,
@@ -90,6 +96,7 @@ function SliderField({
         min={min}
         max={max}
         step={step}
+        used={used}
         value={value}
         disabled={disabled}
         onValueChange={(next) =>

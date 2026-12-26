@@ -1,14 +1,20 @@
 "use client"
 
 import * as React from "react"
+import { Combobox } from "@base-ui/react/combobox"
 import { ChevronDownIcon } from "lucide-react"
 
+import { CountryFlag } from "@/components/snug/country-flag"
 import {
   FieldBox,
   inputProps,
   inputStyle,
   useUnread,
 } from "@/components/snug/field-box"
+import {
+  SelectList,
+  type SelectFieldOption,
+} from "@/components/snug/select-field"
 import type { FieldOptions } from "@/components/snug/text-field"
 import {
   countries,
@@ -31,6 +37,8 @@ type PhoneInputProps = FieldOptions & {
   onValueChange?: (value: string) => void
   /** Two letters, like "PT". Used until a number says otherwise. */
   country?: string
+  /** Shows flags, like `{ DE, FR, PT }` or all of them from `lib/flags`. */
+  flags?: Record<string, string>
 }
 
 /** A phone number. Paste one with a plus, and it finds the country by itself. */
@@ -47,6 +55,7 @@ function PhoneInput({
   defaultValue = "",
   onValueChange,
   country = "US",
+  flags,
   placeholder,
   motion,
   ...props
@@ -54,6 +63,7 @@ function PhoneInput({
   /** How lively it is. The nearest setting wins. */ motion?: Motion
 }) {
   const own = React.useId()
+  const listId = React.useId()
   const inputId = id ?? own
   const input = React.useRef<HTMLInputElement>(null)
   const both = useBothRefs(input, ref)
@@ -90,13 +100,41 @@ function PhoneInput({
   // In the language of the reader. A server may write some names differently.
   const { locale } = useLocale()
   const inBrowser = useInBrowser()
-  const names = React.useMemo(() => {
-    if (!inBrowser) return
+  const options = React.useMemo(() => {
+    if (!inBrowser) return []
     const say = new Intl.DisplayNames([locale], { type: "region" })
     return countries
-      .map((one) => ({ ...one, name: say.of(one.id) ?? one.name }))
-      .toSorted((a, b) => a.name.localeCompare(b.name, locale))
-  }, [locale, inBrowser])
+      .map(({ id, name, code }): SelectFieldOption => ({
+        value: id,
+        label: say.of(id) ?? name,
+        leading: flags && <CountryFlag code={id} flags={flags} />,
+        trailing: (
+          <span className="text-sm text-muted-foreground tabular-nums">
+            +{code}
+          </span>
+        ),
+      }))
+      .toSorted((a, b) => a.label.localeCompare(b.label, locale))
+  }, [locale, inBrowser, flags])
+  const [search, setSearch] = React.useState("")
+  const { contains, startsWith } = Combobox.useFilter({ sensitivity: "base" })
+  const codeOf = (id: string) => countries.find((one) => one.id === id)!.code
+  const words = search.trim()
+  const early = (one: SelectFieldOption) => Number(startsWith(one.label, words))
+  // By name or by code, with or without the plus. "In" is India first.
+  const found = options
+    .filter(
+      ({ label, value }) =>
+        contains(label, words) || `+${codeOf(value)}`.includes(words)
+    )
+    .toSorted((a, b) => early(b) - early(a))
+  const here = options.find((one) => one.value === place.id) ?? {
+    value: place.id,
+    label: place.name,
+  }
+  // After a pick you go on with the number. After Escape you are back here.
+  const done = React.useRef(false)
+  const opener = React.useRef<HTMLButtonElement>(null)
 
   return (
     <FieldBox
@@ -109,35 +147,65 @@ function PhoneInput({
       className={className}
     >
       <div dir="ltr" className="flex items-center gap-2.5">
-        {/* The phone's own list opens, which is the quickest one to use. */}
-        <span className="relative -ms-1.5 flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-base font-medium tracking-[-0.01em] tabular-nums hover:bg-foreground/6 has-focus-visible:ring-2 has-focus-visible:ring-ring">
-          +{place.code}
-          <ChevronDownIcon
-            aria-hidden
-            className="size-3.5 text-muted-foreground"
-          />
-          <select
-            aria-label="Country"
-            value={place.id}
-            disabled={disabled}
-            onChange={(event) => {
-              const next = countries.find(
-                (one) => one.id === event.target.value
-              )!
-              setPicked(next.id)
-              setPlus(undefined)
-              write(next.code, parts.digits)
-              input.current?.focus()
-            }}
-            className="absolute inset-0 size-full cursor-(--cursor) text-base opacity-0"
+        <Combobox.Root
+          items={options}
+          filteredItems={found}
+          value={here}
+          onValueChange={(option) => {
+            if (!option) return
+            done.current = true
+            if (option.value === place.id) return
+            setPicked(option.value)
+            setPlus(undefined)
+            write(codeOf(option.value), parts.digits)
+          }}
+          inputValue={search}
+          onInputValueChange={setSearch}
+          onOpenChange={(open) => {
+            if (open) done.current = false
+            else setSearch("")
+          }}
+          isItemEqualToValue={(
+            one: SelectFieldOption,
+            two: SelectFieldOption
+          ) => one.value === two.value}
+          itemToStringLabel={(option: SelectFieldOption) => option.label}
+          itemToStringValue={(option: SelectFieldOption) => option.value}
+          autoHighlight
+          disabled={disabled}
+        >
+          <Combobox.Trigger
+            ref={opener}
+            aria-labelledby={`${listId} ${listId}-value`}
+            className="-ms-1.5 flex h-7 shrink-0 cursor-(--cursor) items-center gap-1 rounded-md px-1.5 text-base font-medium tracking-[-0.01em] tabular-nums outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-foreground/6"
           >
-            {(names ?? [place]).map((one) => (
-              <option key={one.id} value={one.id}>
-                {one.name} (+{one.code})
-              </option>
-            ))}
-          </select>
-        </span>
+            {flags && (
+              <CountryFlag code={place.id} flags={flags} className="me-1" />
+            )}
+            <span id={listId} hidden>
+              Country
+            </span>
+            <span id={`${listId}-value`}>
+              <span className="sr-only">{here.label} </span>+{place.code}
+            </span>
+            <ChevronDownIcon
+              aria-hidden
+              className="size-3.5 text-muted-foreground"
+            />
+          </Combobox.Trigger>
+          <SelectList
+            labelId={listId}
+            label="Country"
+            search
+            empty="Nothing by that name. Try the code"
+            source={{ text: search }}
+            // As wide as the field, and not over its name.
+            anchor={() =>
+              opener.current?.closest("[data-snug=field-box]") ?? null
+            }
+            finalFocus={() => (done.current ? input.current : true)}
+          />
+        </Combobox.Root>
         <input
           data-motion={motion}
           {...props}

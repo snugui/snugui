@@ -74,6 +74,12 @@ type ButtonProps = Omit<ButtonPrimitive.Props, "disabled"> &
     loading?: boolean
     /** Said beside the spinner, e.g. "Saving". */
     loadingText?: string
+    /**
+     * How much is done, from 0 to 100. While it is loading, the button fills up
+     * and says the number behind `loadingText`. Start with 0, so there is room
+     * for the number, or with `null` as long as nobody knows.
+     */
+    progress?: number | null
     /** Shows a tick once it has worked. */
     done?: boolean
     /** Said beside the tick, e.g. "Saved". */
@@ -89,12 +95,38 @@ const hidden = "invisible opacity-0"
 const reason =
   "pointer-events-none invisible absolute bottom-full z-50 mx-2 mb-1.5 w-max max-w-56 translate-y-1 rounded-[9px] bg-primary px-2.5 py-1.5 text-center text-xs font-medium text-balance whitespace-normal text-primary-foreground opacity-0 shadow-[0_8px_20px_-8px_rgb(0_0_0/0.4)] transition-[opacity,visibility,translate] duration-150 ease-snug [position-anchor:--off] [position-area:top] [position-try-fallbacks:flip-block] group-[:is(:hover,:focus-visible)]/button:visible group-[:is(:hover,:focus-visible)]/button:translate-y-0 group-[:is(:hover,:focus-visible)]/button:opacity-100 motion-reduce:transition-none supports-[position-area:top]:fixed supports-[position-area:top]:bottom-auto"
 
+/**
+ * A dark button is pale where it is still empty. Its words are there twice then,
+ * each time in a color that can be read on that half. A light one only gets
+ * darker, so once is enough.
+ */
+const dark: Record<string, { empty: string; full: string }> = {
+  default: {
+    empty: "bg-[color-mix(in_oklab,var(--primary)_14%,var(--background))]!",
+    full: "bg-primary",
+  },
+  destructive: {
+    empty: "bg-[color-mix(in_oklab,var(--danger)_16%,var(--background))]!",
+    full: "bg-danger",
+  },
+}
+const half =
+  "pointer-events-none absolute inset-0 flex items-center justify-center rounded-[inherit] p-[inherit] transition-[clip-path,opacity] duration-[500ms,150ms] ease-snug motion-reduce:transition-none"
+const upTo =
+  "[clip-path:inset(0_calc(100%-var(--at))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%-var(--at)))]"
+const from =
+  "text-foreground [clip-path:inset(0_0_0_var(--at))] rtl:[clip-path:inset(0_var(--at)_0_0)]"
+// The number takes the room of two digits, so the words in front stand still.
+const digits =
+  "inline-grid text-start tabular-nums before:invisible before:col-start-1 before:row-start-1 before:content-['00%'] *:col-start-1 *:row-start-1"
+
 function Button({
   className,
   variant = "default",
   size = "default",
   loading,
   loadingText,
+  progress,
   done,
   doneText,
   disabled,
@@ -109,6 +141,26 @@ function Button({
   const changes = loading !== undefined || done !== undefined
   const why = !loading && typeof disabled === "string" && disabled
   const whyId = React.useId()
+  const at = Math.floor(Math.min(100, Math.max(0, progress ?? 0)))
+  const counting = now === "loading" && typeof progress === "number"
+  const upToHere = { "--at": `${done ? 100 : at}%` } as React.CSSProperties
+  const colors = dark[variant ?? "default"]
+  // A button with only an icon is too small for a number, so it only fills up.
+  const isIcon = !!size?.startsWith("icon")
+  const words = counting && (
+    <span className="transition-opacity duration-150 motion-reduce:transition-none starting:opacity-0">
+      {isIcon ? (
+        <Spinner role="presentation" aria-label={undefined} />
+      ) : (
+        <>
+          {loadingText}{" "}
+          <span className={digits}>
+            <span className="w-0">{at}%</span>
+          </span>
+        </>
+      )}
+    </span>
+  )
 
   return (
     <ButtonPrimitive
@@ -123,18 +175,44 @@ function Button({
       focusableWhenDisabled={loading || !!why}
       className={cn(
         buttonVariants({ variant, size }),
+        counting && colors?.empty,
         why &&
           "[anchor-name:--off] [anchor-scope:--off] off:pointer-events-auto off:[scale:none]!",
         className
       )}
       {...props}
     >
+      {progress !== undefined && (
+        <>
+          <span
+            aria-hidden
+            style={upToHere}
+            className={cn(
+              half,
+              upTo,
+              colors?.full ?? "bg-foreground/12",
+              !counting && !(done && colors) && "opacity-0"
+            )}
+          >
+            {colors && words}
+          </span>
+          <span
+            aria-hidden
+            style={upToHere}
+            className={cn(half, colors && from)}
+          >
+            {words}
+          </span>
+        </>
+      )}
       {changes ? (
-        <span aria-live="polite" className="grid gap-[inherit]">
+        <span aria-live="polite" className="relative grid gap-[inherit]">
           <span className={cn(layer, now !== "idle" && hidden)}>
             {children}
           </span>
-          <span className={cn(layer, now !== "loading" && hidden)}>
+          <span
+            className={cn(layer, (now !== "loading" || counting) && hidden)}
+          >
             {now === "loading" && (
               <Spinner
                 role={loadingText ? "presentation" : "status"}
@@ -144,6 +222,18 @@ function Button({
             {now !== "loading" && <span className="size-4" />}
             {loadingText}
           </span>
+          {progress !== undefined && !isIcon && (
+            // Room for the last number, also before it starts.
+            <span aria-hidden className={cn(layer, "invisible tabular-nums")}>
+              {loadingText} 100%
+            </span>
+          )}
+          {counting && (
+            // A step every quarter is enough for people who only hear it.
+            <span className="sr-only">
+              {loadingText ?? "Loading"} {Math.floor(at / 25) * 25}%
+            </span>
+          )}
           {(doneText || done !== undefined) && (
             <span className={cn(layer, now !== "done" && hidden)}>
               {/* The tick draws itself. */}

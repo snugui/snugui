@@ -17,7 +17,7 @@ import {
 } from "@/components/snug/popover"
 import { cn } from "cn"
 
-type NotificationBellProps = Omit<NotificationListProps, "look">
+type NotificationBellProps = Omit<NotificationListProps, "look" | "stacked">
 
 /** A bell for the top of your app. It counts what is new, and opens the list. */
 export function NotificationBell({

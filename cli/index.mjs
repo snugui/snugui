@@ -79,7 +79,7 @@ async function request(path, key) {
 const trouble = ({ status }) =>
   new Stop(
     status === 401
-      ? "This key isn't right. It is in the email you got when you bought Snug Pro."
+      ? "This key isn't right. Press “Access purchase” in the email from Polar to see yours."
       : status === 503
         ? "Your key can't be checked right now. Try again in a minute."
         : `${SITE} has a problem (${status}). Try again soon.`

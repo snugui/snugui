@@ -12,11 +12,14 @@ function Slider({
   min = 0,
   max = 100,
   motion,
+  used,
   ref,
   "aria-label": label,
   ...props
 }: SliderPrimitive.Root.Props & {
   /** How lively it is. The nearest setting wins. */ motion?: Motion
+  /** How much of it is used already. The handle is then the limit. */
+  used?: number
 }) {
   // One handle for each value. A plain number needs only one.
   const values = value ?? defaultValue ?? min
@@ -44,8 +47,20 @@ function Slider({
         >
           <SliderPrimitive.Indicator
             data-snug="slider-range"
-            className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+            className={cn(
+              "select-none data-horizontal:h-full data-vertical:w-full",
+              used === undefined ? "bg-primary" : "bg-foreground/22"
+            )}
           />
+          {used !== undefined && (
+            <span
+              data-snug="slider-used"
+              style={{
+                inlineSize: `${Math.min(100, Math.max(0, ((used - min) / (max - min || 1)) * 100))}%`,
+              }}
+              className="absolute inset-y-0 start-0 rounded-full bg-primary transition-[inline-size] duration-300 ease-out motion-reduce:transition-none"
+            />
+          )}
         </SliderPrimitive.Track>
         {Array.from({ length: handles }, (_, index) => (
           <SliderPrimitive.Thumb
