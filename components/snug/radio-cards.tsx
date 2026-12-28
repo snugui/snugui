@@ -57,6 +57,7 @@ function RadioCards({
       ref={both}
       data-snug="radio-cards"
       role="radiogroup"
+      required={required}
       data-motion={motion}
       {...props}
     >

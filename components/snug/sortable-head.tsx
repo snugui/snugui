@@ -37,6 +37,8 @@ function SortableHead({
         onClick={onSort}
         className={cn(
           "group/sort relative flex h-8 items-center gap-1 rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          // The whole title cell for a finger, 44 pixels high.
+          "pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-1.5",
           right && "ms-auto",
           order && "font-medium text-foreground"
         )}

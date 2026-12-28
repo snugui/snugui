@@ -28,7 +28,7 @@ import { ThemeProvider } from "@/components/snug/theme-provider"
 - **Leave the components alone.** No extra borders, shadows, gradients or rounded corners on them, and no card inside of a card.
 - **One main button** on a screen: `<Button>`. Everything else is `variant="secondary"` or `"ghost"`. `"destructive"` only for the last step of deleting.
 - **Grey is the normal color.** Green only means good, red only means trouble. Never use them, or any other color, as decoration.
-- **Only use color names**: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-positive`, `text-negative`. No hex values, no `text-gray-500`. Then dark mode and every theme work by themselves.
+- **Only use color names**: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-positive`, `text-negative`, and `bg-warning` with an opacity behind a warning. No hex values, no `text-gray-500`. Then dark mode and every theme work by themselves.
 - **Size shows importance, not weight.** Titles are `font-medium` with a little negative tracking. Not everything is bold.
 - **Numbers** get `tabular-nums` and their unit. Say what they are compared with: `<StatCard label="Monthly revenue" value={10800} previous={9696} comparedTo="last month" format="currency" />`.
 - **Three charts that answer something** beat six that fill space. Pick by question: how it changes, `area-chart`. Which is largest, `bar-chart`. What it is made of, `donut-chart`. Where people leave, `funnel-chart` (Pro).
@@ -48,7 +48,7 @@ On `<html>`, on a part of a page, or on one component. The nearest one wins.
 
 - `data-look="raised"` (the start), `"soft"` or `"plain"`. Choose one for the whole app.
 - `data-motion="lively"` (the start), `"calm"` or `"off"`. The components already move, so don't add animations to them.
-- `data-theme="sand"`, `"walnut"`, `"ocean"` or `"plum"`. For their own color: `:root { --brand: #6d28d9; }` in the CSS and `data-theme="brand"`. The whole theme follows, light and dark.
+- `data-theme="sand"`, `"walnut"`, `"ocean"` or `"plum"`. For their own color: `:root { --brand: #6d28d9; }` in the CSS and `data-theme="brand"`. The whole theme follows, light and dark. Warnings have their own `--warning`, so other `--chart-1` to `--chart-5` leave them alone.
 
 ## Forms
 
@@ -76,3 +76,5 @@ const field = useFields(form)
 ## Languages
 
 `<LocaleProvider locale="de-DE" currency="EUR">` around the app writes and reads numbers, money and dates the way people there do. For right to left, put `dir="rtl"` on `<html>`.
+
+A field with `required` shows a star next to its label, so never write one into the label. `requiredMark="(Pflichtfeld)"` on the LocaleProvider changes it everywhere.

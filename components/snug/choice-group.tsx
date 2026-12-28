@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { RequiredMark } from "@/components/snug/field-box"
 import { useGroupRef } from "@/components/snug/hooks/use-focus"
 import type { Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
@@ -30,6 +31,7 @@ function ChoiceGroup({
   label,
   answer,
   error,
+  required,
   look,
   motion,
   role = "group",
@@ -38,7 +40,10 @@ function ChoiceGroup({
   className,
   children,
   ...props
-}: ChoiceGroupProps & Omit<React.ComponentProps<"div">, "title" | "ref">) {
+}: ChoiceGroupProps & {
+  /** Only shows the mark. What is picked in it has to be required too. */
+  required?: boolean
+} & Omit<React.ComponentProps<"div">, "title" | "ref">) {
   const labelId = React.useId()
   const group = useGroupRef(ref, autoFocus)
   return (
@@ -55,15 +60,18 @@ function ChoiceGroup({
       {...props}
     >
       <div className="mb-2.5 flex items-baseline justify-between gap-4 text-sm">
-        <span id={labelId} className={error ? "text-negative" : undefined}>
-          {error ? (
-            <>
-              <span className="sr-only">{label}: </span>
-              <span role="alert">{error}</span>
-            </>
-          ) : (
-            <span className="font-medium">{label}</span>
-          )}
+        <span>
+          <span id={labelId} className={error ? "text-negative" : undefined}>
+            {error ? (
+              <>
+                <span className="sr-only">{label}: </span>
+                <span role="alert">{error}</span>
+              </>
+            ) : (
+              <span className="font-medium">{label}</span>
+            )}
+          </span>
+          {required && <RequiredMark />}
         </span>
         {answer && (
           <span aria-live="polite" className="text-end text-muted-foreground">

@@ -126,7 +126,7 @@ function TraceCollapsibleTrigger({
       {...props}
     >
       {children}
-      <TraceIcon className="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-[calc(90deg*var(--dir,1))]">
+      <TraceIcon className="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-[calc(90deg*var(--dir,1))] motion-reduce:transition-none">
         <ChevronRightIcon />
       </TraceIcon>
     </CollapsibleTrigger>
@@ -141,7 +141,7 @@ function TraceCollapsibleContent({
   return (
     <CollapsibleContent
       data-snug="trace-collapsible-content"
-      className="h-(--collapsible-panel-height) min-w-0 overflow-hidden transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0"
+      className="h-(--collapsible-panel-height) min-w-0 overflow-hidden transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"
       {...props}
     >
       <div

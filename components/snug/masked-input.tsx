@@ -182,6 +182,7 @@ function MaskedInput({
       ref={root}
       label={label}
       inputId={inputId}
+      required={props.required}
       error={problem}
       disabled={disabled}
       trailing={trailing}

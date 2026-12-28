@@ -50,12 +50,14 @@ function SheetContent({
 } & { /** How lively it is. The nearest setting wins. */ motion?: Motion }) {
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay data-motion={motion} />
       <SheetPrimitive.Popup
         data-snug="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl floating text-sm text-popover-foreground transition duration-300 ease-snug data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-2 data-[side=bottom]:bottom-2 data-[side=bottom]:h-auto data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-2 data-[side=left]:left-2 data-[side=left]:w-[calc(100%-3.5rem)] data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-2 data-[side=right]:right-2 data-[side=right]:w-[calc(100%-3.5rem)] data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-2 data-[side=top]:top-2 data-[side=top]:h-auto data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          // How far it comes in. With less motion it only fades.
+          "[--slide:2.5rem] motion-reduce:[--slide:0rem]",
+          "fixed z-50 flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl floating text-sm text-popover-foreground transition duration-300 ease-snug data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-2 data-[side=bottom]:bottom-2 data-[side=bottom]:h-auto data-[side=bottom]:data-ending-style:translate-y-(--slide) data-[side=bottom]:data-starting-style:translate-y-(--slide) data-[side=left]:inset-y-2 data-[side=left]:left-2 data-[side=left]:w-[calc(100%-3.5rem)] data-[side=left]:data-ending-style:translate-x-[calc(var(--slide)*-1)] data-[side=left]:data-starting-style:translate-x-[calc(var(--slide)*-1)] data-[side=right]:inset-y-2 data-[side=right]:right-2 data-[side=right]:w-[calc(100%-3.5rem)] data-[side=right]:data-ending-style:translate-x-(--slide) data-[side=right]:data-starting-style:translate-x-(--slide) data-[side=top]:inset-x-2 data-[side=top]:top-2 data-[side=top]:h-auto data-[side=top]:data-ending-style:translate-y-[calc(var(--slide)*-1)] data-[side=top]:data-starting-style:translate-y-[calc(var(--slide)*-1)] motion-reduce:transition-opacity data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
           className
         )}
         data-motion={motion}

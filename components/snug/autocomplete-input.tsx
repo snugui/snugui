@@ -64,6 +64,7 @@ function AutocompleteInput({
       ref={root}
       label={label}
       inputId={inputId}
+      required={props.required}
       error={error}
       disabled={disabled}
       look={look}

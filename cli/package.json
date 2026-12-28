@@ -1,7 +1,7 @@
 {
   "name": "snugui",
-  "version": "0.1.1",
-  "description": "Add React components for Tailwind CSS to your project with npx snugui add button. Works with Next.js, Vite and next to shadcn/ui.",
+  "version": "0.1.2",
+  "description": "Adds React components for Tailwind CSS to your project, like charts, date pickers, tables and kanban boards. Works in Next.js and Vite, next to shadcn/ui, and with Claude Code through MCP.",
   "type": "module",
   "bin": {
     "snugui": "index.mjs"
@@ -27,6 +27,7 @@
     "react-components",
     "ui-kit",
     "ui-components",
+    "ui-library",
     "component-library",
     "tailwindcss",
     "tailwind",
@@ -35,9 +36,23 @@
     "base-ui",
     "nextjs",
     "vite",
+    "typescript",
     "design-system",
+    "dashboard",
+    "mcp",
+    "claude-code",
+    "cursor",
     "date-picker",
     "data-table",
+    "charts",
+    "gantt",
+    "gantt-chart",
+    "org-chart",
+    "kanban",
+    "kanban-board",
+    "event-calendar",
+    "query-builder",
+    "audio-player",
     "cli"
   ]
 }

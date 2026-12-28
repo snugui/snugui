@@ -12,7 +12,7 @@ const alertVariants = cva(
         positive:
           "bg-(--positive-fill)/10 [--alert:var(--positive)] *:data-[snug=alert-title]:text-positive",
         warning:
-          "bg-chart-3/14 [--alert:color-mix(in_oklab,var(--chart-3),var(--foreground)_45%)]",
+          "bg-(--warning,var(--chart-3))/14 [--alert:color-mix(in_oklab,var(--warning,var(--chart-3)),var(--foreground)_45%)]",
         destructive:
           "bg-(--negative-fill)/10 [--alert:var(--negative)] *:data-[snug=alert-title]:text-negative",
       },

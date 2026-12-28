@@ -51,7 +51,7 @@ function DialogContent({
 } & { /** How lively it is. The nearest setting wins. */ motion?: Motion }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay data-motion={motion} />
       <DialogPrimitive.Popup
         data-snug="dialog-content"
         className={cn(

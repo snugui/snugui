@@ -52,7 +52,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
             "static! order-last! ms-auto! size-7! transform-none! rounded-[8px]! border-0! bg-transparent! text-muted-foreground! hover:bg-foreground/5! hover:text-foreground! [&_svg]:size-3.5! has-[~[data-button]]:ms-0!",
           success: "[&_[data-icon]]:text-(--positive-fill)",
           error: "[&_[data-icon]]:text-(--negative-fill)",
-          warning: "[&_[data-icon]]:text-chart-3",
+          warning: "[&_[data-icon]]:text-(--warning,var(--chart-3))",
         },
       }}
       {...props}

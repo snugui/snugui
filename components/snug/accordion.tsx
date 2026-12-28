@@ -69,7 +69,7 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Panel
       data-snug="accordion-content"
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
+      className="overflow-hidden text-sm motion-reduce:animate-none! data-open:animate-accordion-down data-closed:animate-accordion-up"
       {...props}
     >
       <div

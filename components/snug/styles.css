@@ -116,6 +116,7 @@
   --color-danger: var(--danger);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  --color-warning: var(--warning);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -162,6 +163,8 @@
   --negative: oklch(0.53 0.17 30);
   --negative-soft: oklch(0.85 0.09 50);
   --negative-fill: oklch(0.69 0.18 32);
+  /* On its own, so your charts can have any color. */
+  --warning: oklch(0.82 0.11 70);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.62 0 0);
@@ -218,6 +221,7 @@
   --negative: oklch(0.79 0.12 38);
   --negative-soft: oklch(0.86 0.09 52);
   --negative-fill: oklch(0.7 0.17 32);
+  --warning: oklch(0.8 0.11 70);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -785,12 +789,22 @@
   animation-duration: 0.01ms !important;
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
+  transition-delay: 0s !important;
 }
 @media (prefers-reduced-motion: reduce) {
   :root,
   [data-motion] {
     --lively: 0;
     --ease-answer: var(--ease-snug);
+  }
+  /* What opens only fades in and out. It doesn't grow, and comes from nowhere. */
+  [data-snug] {
+    --tw-enter-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
   }
 }
 

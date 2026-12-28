@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useLocale } from "@/components/snug/locale-provider"
 import type { Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 import { cn } from "cn"
@@ -13,6 +14,8 @@ type FieldBoxProps = Omit<React.ComponentProps<"div">, "title"> & {
   /** Takes the label's place, so nothing on the page has to move. */
   error?: string
   disabled?: boolean
+  /** Puts the mark for required fields next to the label. */
+  required?: boolean
   /** Sits on the right, e.g. an icon or a button. */
   trailing?: React.ReactNode
   /** The field answering back. It opens while you are in the field. */
@@ -22,6 +25,27 @@ type FieldBoxProps = Omit<React.ComponentProps<"div">, "title"> & {
   motion?: Motion
   /** Keeps the answer open after you leave. */
   keepOpen?: boolean
+}
+
+/**
+ * Says that a field has to be filled in, for people who see it. Screen readers
+ * hear that from the field already, so they don't get it twice. Put it next to
+ * a label or a legend of your own, too. `requiredMark` of the LocaleProvider
+ * changes it for the whole app.
+ */
+function RequiredMark({ className, ...props }: React.ComponentProps<"span">) {
+  const { requiredMark } = useLocale()
+  if (!requiredMark) return null
+  return (
+    <span
+      data-snug="required-mark"
+      aria-hidden
+      className={cn("ms-1 text-muted-foreground", className)}
+      {...props}
+    >
+      {requiredMark}
+    </span>
+  )
 }
 
 const errorId = (inputId: string) => `${inputId}-error`
@@ -89,6 +113,7 @@ function FieldBox({
   inputId,
   error,
   disabled,
+  required,
   trailing,
   answer,
   keepOpen = false,
@@ -149,6 +174,7 @@ function FieldBox({
                 {error}
               </span>
             )}
+            {required && <RequiredMark />}
           </div>
           {children}
         </div>
@@ -207,6 +233,7 @@ function FieldChoice({
 export {
   FieldBox,
   FieldChoice,
+  RequiredMark,
   inputProps,
   inputStyle,
   useEarlyWords,

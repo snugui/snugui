@@ -4,6 +4,7 @@ import * as React from "react"
 import { Combobox } from "@base-ui/react/combobox"
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
 
+import { RequiredMark } from "@/components/snug/field-box"
 import { useLocale } from "@/components/snug/locale-provider"
 import { Spinner } from "@/components/snug/spinner"
 import type { FieldOptions } from "@/components/snug/text-field"
@@ -156,6 +157,7 @@ function Box({
   as: Trigger = Combobox.Trigger,
   labelId,
   label,
+  required,
   error,
   look,
   motion,
@@ -163,7 +165,7 @@ function Box({
   className,
   children,
   ...props
-}: Pick<FieldOptions, "label" | "error" | "look" | "motion"> & {
+}: Pick<FieldOptions, "label" | "required" | "error" | "look" | "motion"> & {
   /** What opens it, when that isn't a combobox. */
   as?: React.ComponentType<React.ComponentProps<"button">>
   labelId: string
@@ -185,15 +187,15 @@ function Box({
       {...props}
     >
       <span className="min-w-0 flex-1">
-        <span
-          id={labelId}
-          className={cn(
-            "mb-0.5 block text-xs leading-4",
-            error ? "text-negative" : "text-muted-foreground"
-          )}
-        >
-          {error && <span className="sr-only">{label}: </span>}
-          {error ?? label}
+        <span className="mb-0.5 block text-xs leading-4">
+          <span
+            id={labelId}
+            className={error ? "text-negative" : "text-muted-foreground"}
+          >
+            {error && <span className="sr-only">{label}: </span>}
+            {error ?? label}
+          </span>
+          {required && <RequiredMark />}
         </span>
         <span
           id={`${labelId}-value`}
@@ -394,6 +396,7 @@ function SelectField({
         ref={both}
         labelId={labelId}
         label={label}
+        required={required}
         data-snug="select-field"
         {...box}
       >
@@ -486,6 +489,7 @@ function MultiSelect({
         ref={both}
         labelId={labelId}
         label={label}
+        required={required}
         count={picked.length > 2 ? picked.length : undefined}
         data-snug="multi-select"
         {...box}

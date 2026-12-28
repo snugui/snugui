@@ -16,7 +16,7 @@ const badgeVariants = cva(
         secondary: "bg-foreground/7 text-foreground [a]:hover:bg-foreground/11",
         positive: "bg-(--positive-fill)/13 text-positive",
         warning:
-          "bg-chart-3/20 text-[color-mix(in_oklab,var(--chart-3),var(--foreground)_55%)]",
+          "bg-(--warning,var(--chart-3))/20 text-[color-mix(in_oklab,var(--warning,var(--chart-3)),var(--foreground)_55%)]",
         destructive: "bg-(--negative-fill)/13 text-negative",
         outline: "control text-foreground",
         ghost: "px-0 text-muted-foreground",

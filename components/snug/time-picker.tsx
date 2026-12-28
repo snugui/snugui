@@ -89,6 +89,7 @@ function TimePicker({
       ref={root}
       label={label}
       inputId={inputId}
+      required={props.required}
       error={problem}
       disabled={disabled}
       look={look}

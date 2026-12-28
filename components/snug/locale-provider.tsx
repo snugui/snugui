@@ -21,14 +21,20 @@ type LocaleProviderProps = Partial<LocaleSettings> & {
  * is then written the way people there write it. For Arabic or Hebrew, also
  * write dir="rtl" on your html tag.
  */
-function LocaleProvider({ locale, currency, children }: LocaleProviderProps) {
+function LocaleProvider({
+  locale,
+  currency,
+  requiredMark,
+  children,
+}: LocaleProviderProps) {
   const above = React.useContext(LocaleContext)
   const value = React.useMemo(
     () => ({
       locale: locale ?? above.locale,
       currency: currency ?? above.currency,
+      requiredMark: requiredMark ?? above.requiredMark,
     }),
-    [locale, currency, above]
+    [locale, currency, requiredMark, above]
   )
   return (
     <LocaleContext value={value}>

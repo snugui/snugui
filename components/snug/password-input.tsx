@@ -27,7 +27,7 @@ type PasswordInputProps = FieldOptions & {
 const colors = [
   "transparent",
   "var(--negative-fill)",
-  "var(--chart-3)",
+  "var(--warning, var(--chart-3))",
   "var(--positive-fill)",
 ]
 
@@ -70,6 +70,7 @@ function PasswordInput({
       ref={root}
       label={label}
       inputId={inputId}
+      required={props.required}
       error={error}
       disabled={disabled}
       look={look}

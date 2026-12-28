@@ -28,7 +28,8 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
     <ol
       data-snug="breadcrumb-list"
       className={cn(
-        "flex flex-wrap items-center gap-2 text-sm wrap-break-word text-muted-foreground",
+        // On a touch screen a second line stays clear of the first one.
+        "flex flex-wrap items-center gap-2 text-sm wrap-break-word text-muted-foreground pointer-coarse:gap-y-6",
         className
       )}
       {...props}
@@ -56,7 +57,10 @@ function BreadcrumbLink({
     props: mergeProps<"a">(
       {
         className: cn(
-          "-mx-1.5 -my-1 rounded-md px-1.5 py-1 transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "relative -mx-1.5 -my-1 rounded-md px-1.5 py-1 transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          // A finger gets 44 pixels. A short word grows to the sides too, but only
+          // up to half of the way to the next one.
+          "pointer-coarse:after:absolute pointer-coarse:after:inset-x-[clamp(-9px,calc(50%-1.375rem),0px)] pointer-coarse:after:-inset-y-2",
           className
         ),
       },

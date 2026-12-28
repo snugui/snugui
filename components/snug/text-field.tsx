@@ -59,6 +59,7 @@ function TextField({
     <FieldBox
       label={label}
       inputId={inputId}
+      required={props.required}
       error={error}
       disabled={disabled}
       trailing={trailing}

@@ -50,6 +50,7 @@ function StarRating({
       ref={both}
       data-snug="star-rating"
       role="radiogroup"
+      required={required}
       answer={
         <span className={cn(shown > 0 && "text-foreground")}>
           {shown ? labels[shown - 1] : "Not yet"}

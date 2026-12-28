@@ -4,11 +4,14 @@ export type LocaleSettings = {
   locale: string
   /** Three letters, like "USD" or "EUR". */
   currency: string
+  /** Stands next to the label of a required field, like "*" or "(Pflichtfeld)". */
+  requiredMark: string
 }
 
 export const defaultLocale: LocaleSettings = {
   locale: "en-US",
   currency: "USD",
+  requiredMark: "*",
 }
 
 export const isEnglish = (locale: string) => /^en\b/i.test(locale)

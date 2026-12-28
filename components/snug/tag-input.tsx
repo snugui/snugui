@@ -78,6 +78,7 @@ function TagInput({
       data-snug="tag-input"
       label={label}
       inputId={inputId}
+      required={required}
       error={error}
       disabled={disabled}
       look={look}

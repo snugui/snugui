@@ -90,7 +90,7 @@ export function TodoList({
         </span>
       </div>
       <form
-        className="mx-3 mt-3 flex items-center gap-3 rounded-xl px-2 focus-within:bg-foreground/4"
+        className="mx-3 mt-3 flex items-center gap-3 rounded-xl px-2 focus-within:bg-foreground/4 focus-within:outline-2 focus-within:outline-ring"
         onSubmit={(event) => {
           event.preventDefault()
           if (!found?.title) return

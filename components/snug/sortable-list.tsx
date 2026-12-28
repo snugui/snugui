@@ -69,7 +69,7 @@ function Row({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "relative flex items-center gap-2 rounded-xl py-2.5 ps-1.5 pe-3",
+        "relative flex items-center gap-2 rounded-xl py-2.5 ps-1.5 pe-3 motion-reduce:transition-none!",
         isDragging && "z-10 floating"
       )}
     >

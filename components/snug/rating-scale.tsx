@@ -66,6 +66,7 @@ function RatingScale({
       ref={both}
       data-snug="rating-scale"
       role="radiogroup"
+      required={required}
       answer={
         <span className={cn(shown !== null && "text-foreground")}>
           {shown === null ? "Pick a number" : wordFor(shown)}

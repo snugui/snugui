@@ -1,14 +1,16 @@
 import * as React from "react"
 
-const query = "(max-width: 767px)"
-
-function watch(changed: () => void) {
-  const media = window.matchMedia(query)
-  media.addEventListener("change", changed)
-  return () => media.removeEventListener("change", changed)
-}
-
-export function useIsMobile() {
+/** Is the window this narrow? No on the server, and while the page wakes up. */
+export function useIsMobile(widest = 767) {
+  const query = `(max-width: ${widest}px)`
+  const watch = React.useCallback(
+    (changed: () => void) => {
+      const media = window.matchMedia(query)
+      media.addEventListener("change", changed)
+      return () => media.removeEventListener("change", changed)
+    },
+    [query]
+  )
   return React.useSyncExternalStore(
     watch,
     () => window.matchMedia(query).matches,

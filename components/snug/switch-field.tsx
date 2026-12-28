@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { RequiredMark } from "@/components/snug/field-box"
 import { Switch } from "@/components/snug/switch"
 import { useAutoFocus, useBothRefs } from "@/components/snug/hooks/use-focus"
 import { useValue } from "@/components/snug/hooks/use-value"
@@ -85,6 +86,7 @@ function SwitchField({
           >
             {label}
           </label>
+          {required && <RequiredMark />}
           {/* Both sentences keep their place, so the row never changes height. */}
           <div id={`${inputId}-note`} className="mt-0.5 grid text-sm leading-5">
             {[checkedDescription, uncheckedDescription].map((words, index) => {
