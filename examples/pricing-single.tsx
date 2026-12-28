@@ -7,13 +7,13 @@ export default function Example() {
   return (
     <PricingSingle
       title="Pay once. Use it forever"
-      text="Every component, every block and everything we add later."
-      price="$240"
+      text="Every icon we have drawn, and every one we draw later."
+      price="$60"
       per="once"
       features={[
-        "192 components",
-        "112 blocks",
-        "13 full screens",
+        "1,400 icons",
+        "Four line widths",
+        "SVG and React files",
         "All updates",
         "Unlimited projects",
         "Help by email",
