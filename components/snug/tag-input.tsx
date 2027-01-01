@@ -43,6 +43,8 @@ function TagInput({
   ref,
   autoFocus,
   look,
+  field,
+  fieldSize,
   motion,
   className,
 }: TagInputProps) {
@@ -82,6 +84,8 @@ function TagInput({
       error={error}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       motion={motion}
       className={className}
       onBlur={(event) => {
@@ -132,7 +136,7 @@ function TagInput({
           required={required && !tags.length}
           aria-required={required}
           readOnly={full}
-          placeholder={tags.length ? undefined : placeholder}
+          placeholder={tags.length ? undefined : (placeholder ?? " ")}
           value={text}
           onChange={(event) => {
             const next = event.target.value

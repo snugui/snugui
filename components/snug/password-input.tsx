@@ -36,6 +36,8 @@ function PasswordInput({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   disabled,
@@ -74,6 +76,8 @@ function PasswordInput({
       error={error}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       className={className}
       trailing={
         <button

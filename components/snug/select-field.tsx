@@ -4,7 +4,7 @@ import * as React from "react"
 import { Combobox } from "@base-ui/react/combobox"
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
 
-import { RequiredMark } from "@/components/snug/field-box"
+import { FieldFrame, RequiredMark } from "@/components/snug/field-box"
 import { useLocale } from "@/components/snug/locale-provider"
 import { Spinner } from "@/components/snug/spinner"
 import type { FieldOptions } from "@/components/snug/text-field"
@@ -160,12 +160,17 @@ function Box({
   required,
   error,
   look,
+  field,
+  fieldSize,
   motion,
   count,
   className,
   children,
   ...props
-}: Pick<FieldOptions, "label" | "required" | "error" | "look" | "motion"> & {
+}: Pick<
+  FieldOptions,
+  "label" | "required" | "error" | "look" | "field" | "fieldSize" | "motion"
+> & {
   /** What opens it, when that isn't a combobox. */
   as?: React.ComponentType<React.ComponentProps<"button">>
   labelId: string
@@ -173,12 +178,16 @@ function Box({
 } & React.ComponentProps<"button">) {
   return (
     <Trigger
+      data-box="box"
       data-look={look}
+      data-field={field}
+      data-field-size={fieldSize}
       data-motion={motion}
+      data-invalid={error ? "" : undefined}
       aria-labelledby={`${labelId} ${labelId}-value`}
       aria-invalid={error ? true : undefined}
       className={cn(
-        "group/pick flex w-full min-w-0 cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted data-popup-open:lifted motion-reduce:transition-none",
+        "group/pick relative isolate flex w-full min-w-0 cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted data-popup-open:lifted motion-reduce:transition-none",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
         error &&
           "animate-[no_calc(360ms*var(--lively))_ease-in-out] bg-[oklch(0.65_0.17_30/0.08)] dark:bg-[oklch(0.65_0.17_30/0.16)]",
@@ -186,8 +195,9 @@ function Box({
       )}
       {...props}
     >
-      <span className="min-w-0 flex-1">
-        <span className="mb-0.5 block text-xs leading-4">
+      <FieldFrame />
+      <span data-box="words" className="min-w-0 flex-1">
+        <span data-box="name" className="mb-0.5 block text-xs leading-4">
           <span
             id={labelId}
             className={error ? "text-negative" : "text-muted-foreground"}
@@ -220,10 +230,20 @@ function Box({
 }
 
 const Placeholder = ({ children }: { children: React.ReactNode }) => (
-  <span className="truncate font-normal tracking-normal text-muted-foreground">
+  <span
+    data-box="hint"
+    className="truncate font-normal tracking-normal text-muted-foreground"
+  >
     {children}
   </span>
 )
+
+/** The line around a field, for its list. In a row it starts after the label. */
+const frameOf = (id: string) =>
+  document
+    .getElementById(id)
+    ?.closest("[data-box=box]")
+    ?.querySelector("[data-box=frame]") ?? null
 
 /** The open list. With `tick`, each option shows a box to tick. */
 function List({
@@ -251,7 +271,7 @@ function List({
   return (
     <Combobox.Portal>
       <Combobox.Positioner
-        anchor={anchor}
+        anchor={anchor ?? (() => frameOf(labelId))}
         sideOffset={8}
         className="z-50 outline-none"
       >
@@ -545,6 +565,7 @@ function MultiSelect({
 }
 
 export {
+  frameOf,
   MultiSelect,
   // For fields of your own that look the same, like the time zones.
   Box as SelectBox,

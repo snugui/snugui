@@ -32,6 +32,8 @@ function TimePicker({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   disabled,
@@ -93,6 +95,8 @@ function TimePicker({
       error={problem}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       className={className}
       onFocus={() => setInside(true)}
       onBlur={(event) => {

@@ -47,6 +47,7 @@ import { ThemeProvider } from "@/components/snug/theme-provider"
 On `<html>`, on a part of a page, or on one component. The nearest one wins.
 
 - `data-look="raised"` (the start), `"soft"` or `"plain"`. Choose one for the whole app.
+- `data-field="inside"` (the start), `"outlined"`, `"floating"`, `"underlined"` or `"row"` is the shape of every field, from a name to a date. Outlined has the label above, and row puts it beside the field. `data-field-size="small"` makes fields less tall, for a dashboard. Choose one shape for the whole app.
 - `data-motion="lively"` (the start), `"calm"` or `"off"`. The components already move, so don't add animations to them.
 - `data-theme="sand"`, `"walnut"`, `"ocean"` or `"plum"`. For their own color: `:root { --brand: #6d28d9; }` in the CSS and `data-theme="brand"`. The whole theme follows, light and dark. Warnings have their own `--warning`, so other `--chart-1` to `--chart-5` leave them alone.
 

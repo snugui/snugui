@@ -7,19 +7,28 @@ import { cn } from "cn"
 import { Button } from "@/components/snug/button"
 import { Input } from "@/components/snug/input"
 import { Textarea } from "@/components/snug/textarea"
-import type { Look } from "@/components/snug/lib/look"
+import type { FieldShape, FieldSize, Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 
 function InputGroup({
   className,
   look,
+  field,
+  fieldSize,
   motion,
   ...props
-}: React.ComponentProps<"div"> & { look?: Look; motion?: Motion }) {
+}: React.ComponentProps<"div"> & {
+  look?: Look
+  field?: FieldShape
+  fieldSize?: FieldSize
+  motion?: Motion
+}) {
   return (
     <div
       data-snug="input-group"
       data-look={look}
+      data-field={field}
+      data-field-size={fieldSize}
       data-motion={motion}
       role="group"
       className={cn(

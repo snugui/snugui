@@ -61,6 +61,8 @@ function YearPicker({
   label,
   error,
   look,
+  field,
+  fieldSize,
   motion,
   className,
   id,
@@ -222,6 +224,8 @@ function YearPicker({
       error={problem}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       motion={motion}
       className={className}
       trailing={

@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useLocale } from "@/components/snug/locale-provider"
-import type { Look } from "@/components/snug/lib/look"
+import type { FieldShape, FieldSize, Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 import { cn } from "cn"
 
@@ -21,6 +21,9 @@ type FieldBoxProps = Omit<React.ComponentProps<"div">, "title"> & {
   /** The field answering back. It opens while you are in the field. */
   answer?: React.ReactNode
   look?: Look
+  /** Its shape, like "outlined". The nearest setting wins. */
+  field?: FieldShape
+  fieldSize?: FieldSize
   /** How lively it is. The nearest setting wins. */
   motion?: Motion
   /** Keeps the answer open after you leave. */
@@ -107,6 +110,19 @@ function useHeld(active: boolean) {
   return [held, () => pressed.current && setHeld(true)] as const
 }
 
+/**
+ * The line around a field, in the shapes that have one. It leaves the label
+ * out, so a list that lines up with a field can line up with this.
+ */
+const FieldFrame = (props: React.ComponentProps<"span">) => (
+  <span
+    data-box="frame"
+    aria-hidden
+    className="pointer-events-none absolute inset-0 -z-1 transition-shadow duration-200 motion-reduce:transition-none"
+    {...props}
+  />
+)
+
 /** The shared box: soft at rest, and lifted off the page while you use it. */
 function FieldBox({
   label,
@@ -118,6 +134,8 @@ function FieldBox({
   answer,
   keepOpen = false,
   look,
+  field,
+  fieldSize,
   motion,
   className,
   children,
@@ -125,7 +143,7 @@ function FieldBox({
   ...props
 }: FieldBoxProps) {
   const [held, hold] = useHeld(!!answer && !keepOpen)
-  const inside = "input, textarea, button, a"
+  const inside = "input, textarea, button, a, [data-box=answer]"
   return (
     <div
       data-snug="field-box"
@@ -133,32 +151,37 @@ function FieldBox({
         hold()
         onBlur?.(event)
       }}
+      // The whole box is the target, not only the words in it.
+      onMouseDown={(event) => {
+        const target = event.target as HTMLElement
+        // An open list is drawn somewhere else, but its presses come by too.
+        if (!event.currentTarget.contains(target) || target.closest(inside))
+          return
+        event.preventDefault()
+        document.getElementById(inputId)?.focus()
+      }}
+      data-box="box"
       data-look={look}
+      data-field={field}
+      data-field-size={fieldSize}
       data-motion={motion}
       data-invalid={error ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        "group/box min-w-0 rounded-[18px] well transition-[background-color,box-shadow] duration-200 ease-out not-focus-within:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] motion-reduce:transition-none",
-        "focus-within:relative focus-within:z-10 focus-within:lifted",
+        "group/box relative isolate min-w-0 rounded-[18px] well transition-[background-color,box-shadow] duration-200 ease-out not-focus-within:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] motion-reduce:transition-none",
+        "focus-within:z-10 focus-within:lifted",
         "not-focus-within:data-invalid:bg-[oklch(0.65_0.17_30/0.08)] dark:not-focus-within:data-invalid:bg-[oklch(0.65_0.17_30/0.16)] data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
       {...props}
     >
+      <FieldFrame />
       <div
+        data-box="line"
         className="flex cursor-text items-end gap-3 px-5 pt-3 pb-3.5"
-        // The whole box is the target, not only the words in it.
-        onMouseDown={(event) => {
-          const target = event.target as HTMLElement
-          // An open list is drawn somewhere else, but its presses come by too.
-          if (!event.currentTarget.contains(target) || target.closest(inside))
-            return
-          event.preventDefault()
-          document.getElementById(inputId)?.focus()
-        }}
       >
-        <div className="min-w-0 flex-1">
-          <div className="mb-0.5 text-xs leading-4">
+        <div data-box="words" className="min-w-0 flex-1">
+          <div data-box="name" className="mb-0.5 text-xs leading-4">
             <label
               htmlFor={inputId}
               className={error ? "sr-only" : "text-muted-foreground"}
@@ -186,6 +209,7 @@ function FieldBox({
       </div>
       {answer && (
         <div
+          data-box="answer"
           className={cn(
             "invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-300 ease-snug group-focus-within/box:visible group-focus-within/box:grid-rows-[1fr] motion-reduce:transition-none",
             (keepOpen || held) && "visible grid-rows-[1fr]"
@@ -233,6 +257,7 @@ function FieldChoice({
 export {
   FieldBox,
   FieldChoice,
+  FieldFrame,
   RequiredMark,
   inputProps,
   inputStyle,

@@ -80,6 +80,8 @@ function DatePicker({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   ref,
@@ -205,6 +207,8 @@ function DatePicker({
       error={problem}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       className={className}
       onFocus={() => {
         if (!inside) enter()

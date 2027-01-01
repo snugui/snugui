@@ -89,6 +89,8 @@ function MaskedInput({
   trailing,
   answer,
   look,
+  field,
+  fieldSize,
   motion,
   className,
   id,
@@ -188,6 +190,8 @@ function MaskedInput({
       trailing={trailing}
       answer={answer}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       motion={motion}
       className={className}
     >

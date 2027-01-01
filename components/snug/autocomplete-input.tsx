@@ -23,6 +23,8 @@ function AutocompleteInput({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   ref,
@@ -68,6 +70,8 @@ function AutocompleteInput({
       error={error}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       className={className}
       trailing={
         ending && (
@@ -87,6 +91,7 @@ function AutocompleteInput({
       <div className="relative">
         <input
           data-motion={motion}
+          placeholder=" "
           {...props}
           {...inputProps(inputId, error, disabled)}
           ref={both}

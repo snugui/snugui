@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { FieldFrame } from "@/components/snug/field-box"
 import {
   Popover,
   PopoverContent,
@@ -42,6 +43,8 @@ function ColorPicker({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   ref,
@@ -98,6 +101,7 @@ function ColorPicker({
     },
   })
 
+  const frame = React.useRef<HTMLSpanElement>(null)
   return (
     <Popover onOpenChange={() => setText(undefined)}>
       <PopoverTrigger
@@ -105,16 +109,22 @@ function ColorPicker({
         id={id}
         autoFocus={autoFocus}
         data-snug="color-picker"
+        data-box="box"
         data-look={look}
+        data-field={field}
+        data-field-size={fieldSize}
+        data-invalid={error ? "" : undefined}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         className={cn(
-          "flex w-full cursor-(--cursor) items-center gap-3 rounded-[18px] well py-3 ps-5 pe-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:hover:bg-foreground/7 focus-visible:lifted disabled:pointer-events-none disabled:opacity-50 data-popup-open:lifted motion-reduce:transition-none",
+          "relative isolate flex w-full cursor-(--cursor) items-center gap-3 rounded-[18px] well py-3 ps-5 pe-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:hover:bg-foreground/7 focus-visible:lifted disabled:pointer-events-none disabled:opacity-50 data-popup-open:lifted motion-reduce:transition-none",
           className
         )}
       >
-        <span className="min-w-0 flex-1">
+        <FieldFrame ref={frame} />
+        <span data-box="words" className="min-w-0 flex-1">
           <span
+            data-box="name"
             className={cn(
               "mb-0.5 block text-xs leading-4",
               error ? "text-negative" : "text-muted-foreground"
@@ -136,6 +146,7 @@ function ColorPicker({
         </span>
         <span
           aria-hidden
+          data-box="side"
           style={{ backgroundColor: real ?? undefined }}
           className="size-11 rounded-xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)]"
         />
@@ -149,6 +160,7 @@ function ColorPicker({
         )}
       </PopoverTrigger>
       <PopoverContent
+        anchor={frame}
         align="start"
         sideOffset={8}
         className="w-72 gap-3.5 p-3.5"

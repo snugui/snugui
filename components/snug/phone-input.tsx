@@ -46,6 +46,8 @@ function PhoneInput({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   ref,
@@ -145,6 +147,8 @@ function PhoneInput({
       error={problem}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       className={className}
     >
       <div dir="ltr" className="flex items-center gap-2.5">

@@ -4,7 +4,8 @@ import * as React from "react"
 import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon } from "lucide-react"
 
 import { Button } from "@/components/snug/button"
-import type { Look } from "@/components/snug/lib/look"
+import { FieldFrame } from "@/components/snug/field-box"
+import type { FieldShape, FieldSize, Look } from "@/components/snug/lib/look"
 import type { Motion } from "@/components/snug/lib/motion"
 import { cn } from "cn"
 
@@ -20,6 +21,8 @@ type CopyInputProps = {
   /** Focuses the copy button as soon as it shows up, also in a dialog. */
   autoFocus?: boolean
   look?: Look
+  field?: FieldShape
+  fieldSize?: FieldSize
   /** How lively it is. The nearest setting wins. */
   motion?: Motion
   className?: string
@@ -34,6 +37,8 @@ function CopyInput({
   ref,
   autoFocus,
   look,
+  field,
+  fieldSize,
   motion,
   className,
 }: CopyInputProps) {
@@ -65,15 +70,20 @@ function CopyInput({
   return (
     <div
       data-snug="copy-input"
+      data-box="box"
       data-look={look}
+      data-field={field}
+      data-field-size={fieldSize}
       data-motion={motion}
       className={cn(
-        "flex items-end gap-1 rounded-[18px] well ps-5 pe-3 pt-3 pb-3",
+        "relative isolate flex items-end gap-1 rounded-[18px] well ps-5 pe-3 pt-3 pb-3",
         className
       )}
     >
-      <div className="min-w-0 flex-1 pb-0.5">
+      <FieldFrame />
+      <div data-box="words" className="min-w-0 flex-1 pb-0.5">
         <div
+          data-box="name"
           id={labelId}
           aria-live="polite"
           className="mb-0.5 text-xs leading-4 text-muted-foreground"
@@ -102,6 +112,7 @@ function CopyInput({
       {secret && (
         <Button
           variant="ghost"
+          data-box="side"
           size="icon"
           aria-label={shown ? `Hide ${label}` : `Show ${label}`}
           onClick={() => setShown(!shown)}
@@ -114,6 +125,7 @@ function CopyInput({
         id={id}
         autoFocus={autoFocus}
         variant="ghost"
+        data-box="side"
         size="icon"
         aria-label={`Copy ${label}`}
         onClick={copy}

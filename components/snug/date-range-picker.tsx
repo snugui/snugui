@@ -5,7 +5,7 @@ import { format, parseISO } from "date-fns"
 import { CalendarIcon } from "lucide-react"
 
 import { Calendar } from "@/components/snug/calendar"
-import { FieldChoice } from "@/components/snug/field-box"
+import { FieldChoice, FieldFrame } from "@/components/snug/field-box"
 import {
   Popover,
   PopoverContent,
@@ -76,6 +76,8 @@ function DateRangePicker({
   label,
   error,
   look,
+  field,
+  fieldSize,
   motion,
   className,
   id,
@@ -146,6 +148,7 @@ function DateRangePicker({
   // One week has a number. More of them are counted.
   const week = weekly && count === 1
 
+  const frame = React.useRef<HTMLSpanElement>(null)
   return (
     <Popover
       open={open}
@@ -159,19 +162,25 @@ function DateRangePicker({
         id={id}
         autoFocus={autoFocus}
         data-snug="date-range-picker"
+        data-box="box"
         data-look={look}
+        data-field={field}
+        data-field-size={fieldSize}
+        data-invalid={error ? "" : undefined}
         data-motion={motion}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         className={cn(
-          "flex w-full min-w-0 cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted disabled:pointer-events-none disabled:opacity-50 data-popup-open:lifted motion-reduce:transition-none",
+          "relative isolate flex w-full min-w-0 cursor-(--cursor) items-end gap-3 rounded-[18px] well px-5 pt-3 pb-3.5 text-start transition-[background-color,box-shadow] duration-200 ease-out outline-none not-data-popup-open:not-focus-visible:hover:bg-[color-mix(in_oklab,var(--look-well,transparent),var(--foreground)_6%)] focus-visible:lifted disabled:pointer-events-none disabled:opacity-50 data-popup-open:lifted motion-reduce:transition-none",
           error &&
             "animate-[no_calc(360ms*var(--lively))_ease-in-out] bg-[oklch(0.65_0.17_30/0.08)] dark:bg-[oklch(0.65_0.17_30/0.16)]",
           className
         )}
       >
-        <span className="min-w-0 flex-1">
+        <FieldFrame ref={frame} />
+        <span data-box="words" className="min-w-0 flex-1">
           <span
+            data-box="name"
             className={cn(
               "mb-0.5 block text-xs leading-4",
               error ? "text-negative" : "text-muted-foreground"
@@ -184,7 +193,10 @@ function DateRangePicker({
             {dates ? (
               sayDates(dates, locale, week ? false : undefined)
             ) : (
-              <span className="font-normal tracking-normal text-muted-foreground">
+              <span
+                data-box="hint"
+                className="font-normal tracking-normal text-muted-foreground"
+              >
                 {placeholder ?? (weekly ? "Pick a week" : "Add dates")}
               </span>
             )}
@@ -201,6 +213,7 @@ function DateRangePicker({
         </span>
       </PopoverTrigger>
       <PopoverContent
+        anchor={frame}
         align="start"
         sideOffset={8}
         className="max-h-(--available-height) w-auto max-w-(--available-width) gap-4 overflow-y-auto overscroll-contain rounded-3xl p-5"

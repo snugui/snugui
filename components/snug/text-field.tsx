@@ -12,7 +12,7 @@ import {
 /** What every field accepts, beside its own value. */
 export type FieldOptions = Pick<
   FieldBoxProps,
-  "label" | "error" | "look" | "motion" | "className"
+  "label" | "error" | "look" | "field" | "fieldSize" | "motion" | "className"
 > & {
   name?: string
   disabled?: boolean
@@ -40,6 +40,8 @@ function TextField({
   trailing,
   answer,
   look,
+  field,
+  fieldSize,
   motion,
   className,
   id,
@@ -65,10 +67,14 @@ function TextField({
       trailing={trailing}
       answer={answer}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       motion={motion}
       className={className}
     >
       <input
+        // Says "nothing in here yet" to the floating label.
+        placeholder=" "
         {...props}
         {...joined}
         onChange={(event) => {

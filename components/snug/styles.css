@@ -547,6 +547,294 @@
   }
 }
 
+/*
+ * The five shapes of a field. Put data-field="outlined" on the page, a section
+ * or a single field, and every field in there follows, from a name to a date.
+ * The nearest one wins. data-field-size="small" makes them less tall.
+ *
+ * Without any of it a field is "inside", with its label in the box. The :where
+ * is there because a scope leaves out the element it starts with.
+ */
+[data-field-size="regular"] {
+  --field-small: 0;
+}
+[data-field-size="small"] {
+  --field-small: 1;
+}
+@scope ([data-field-size="small"]) to (:scope [data-field-size]) {
+  :where(:scope, *)[data-box="box"] {
+    border-radius: 14px;
+  }
+  [data-box="line"],
+  :where(:scope, *)[data-box="box"]:not(:has(> [data-box="line"])) {
+    padding: 5px 14px 3px;
+  }
+  [data-box="name"] {
+    margin-bottom: 0;
+  }
+  [data-box="side"] {
+    align-self: center;
+    block-size: 28px;
+    inline-size: 28px;
+    border-radius: 8px;
+  }
+  :where(:scope, *)[data-snug="input"],
+  :where(:scope, *)[data-snug="input-group"]:not(
+      :has(> [data-align^="block"], > textarea)
+    ) {
+    block-size: 32px;
+  }
+  @media (width >= 40rem) {
+    [data-box="words"] > :not([data-box="name"], .text-2xl) {
+      font-size: 15px;
+    }
+  }
+}
+
+/* A thin line, instead of a filled box. */
+@scope ([data-field]:not([data-field="inside"])) to (:scope [data-field]) {
+  :where(:scope, *)[data-box="box"] {
+    --field-line: color-mix(in oklab, var(--foreground) 24%, transparent);
+    --field-edge: 10px;
+    --field-space: calc(8px - 4px * var(--field-small, 0));
+    border-radius: var(--field-edge);
+    background: none;
+    box-shadow: none;
+  }
+  :where(:scope, *)[data-box="box"]:hover {
+    --field-line: color-mix(in oklab, var(--foreground) 42%, transparent);
+  }
+  :where(:scope, *)[data-box="box"]:is(:focus-within, [data-popup-open]) {
+    --field-line: var(--foreground);
+  }
+  :where(:scope, *)[data-box="box"][data-invalid] {
+    --field-line: var(--negative);
+  }
+  [data-box="frame"] {
+    border-radius: var(--field-edge);
+    box-shadow: inset 0 0 0 1px var(--field-line);
+  }
+  :where(:scope, *)[data-box="box"]:is(:focus-within, [data-popup-open])
+    > [data-box="frame"] {
+    box-shadow:
+      inset 0 0 0 1.5px var(--field-line),
+      0 0 0 3px color-mix(in oklab, var(--field-line) 12%, transparent);
+  }
+  [data-box="words"] > :not([data-box="name"]) {
+    font-weight: 400;
+  }
+  [data-box="answer"] > div {
+    border-radius: 0 0 var(--field-edge) var(--field-edge);
+  }
+  [data-box="answer"] > div > div {
+    padding: 12px 14px;
+  }
+  [data-box="side"] {
+    align-self: center;
+    block-size: 28px;
+    inline-size: 28px;
+    border-radius: 7px;
+  }
+
+  /* The fields without a label of their own. */
+  :where(:scope, *)[data-box="bare"],
+  :where(:scope, *)[data-snug="input"],
+  :where(:scope, *)[data-snug="textarea"],
+  :where(:scope, *)[data-snug="input-group"],
+  [data-snug="select-trigger"],
+  [data-snug="combobox-chips"],
+  [data-snug="input-otp-slot"] {
+    --field-line: color-mix(in oklab, var(--foreground) 24%, transparent);
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--field-line);
+    &:hover {
+      --field-line: color-mix(in oklab, var(--foreground) 42%, transparent);
+    }
+    &:is(:focus-within, [data-popup-open], [data-active="true"]) {
+      --field-line: var(--foreground);
+      box-shadow:
+        inset 0 0 0 1.5px var(--field-line),
+        0 0 0 3px color-mix(in oklab, var(--field-line) 12%, transparent);
+    }
+    &:is([aria-invalid="true"], :has([aria-invalid="true"])) {
+      --field-line: var(--negative);
+    }
+  }
+}
+
+/* The label above the line. In a row it moves to the side, where there is room. */
+@scope ([data-field="outlined"], [data-field="row"]) to (:scope [data-field]) {
+  :where(:scope, *)[data-box="box"] {
+    display: grid;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0;
+    &:not(:has(> [data-box="line"])) {
+      padding: 0;
+    }
+  }
+  [data-box="line"],
+  [data-box="words"] {
+    display: contents;
+  }
+  [data-box="frame"] {
+    position: static;
+    grid-area: 2 / 1 / 4 / -1;
+    place-self: stretch;
+  }
+  [data-box="name"] {
+    grid-area: 1 / 1 / 2 / -1;
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+  :where(:scope, *)[data-box="box"]:not([data-invalid])
+    :is([data-box="name"], [data-box="name"] > :first-child) {
+    color: var(--foreground);
+  }
+  [data-box="words"] > :not([data-box="name"]) {
+    grid-area: 2 / 1;
+    margin: var(--field-space) 14px;
+  }
+  [data-box="words"] ~ :not([data-box]) {
+    grid-area: 2 / -3;
+    align-self: end;
+    margin-block: var(--field-space);
+    margin-inline-end: 14px;
+  }
+  [data-box="side"] {
+    grid-area: 2 / -2;
+    align-self: center;
+    margin-inline-end: 8px;
+    &:has(+ [data-box="side"]) {
+      grid-column: -3;
+    }
+  }
+  [data-box="answer"] {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+}
+@media (width >= 40rem) {
+  @scope ([data-field="row"]) to (:scope [data-field]) {
+    :where(:scope, *)[data-box="box"] {
+      grid-template-columns: minmax(0, 36%) minmax(0, 1fr) auto auto;
+      /* A long message gets the last one, so the field keeps its height. */
+      grid-template-rows: auto auto auto 1fr;
+    }
+    [data-box="name"] {
+      grid-area: 2 / 1 / 5 / 2;
+      margin: 0;
+      padding-block: calc(var(--field-space) + 4px);
+      padding-inline-end: 16px;
+    }
+    [data-box="words"] > :not([data-box="name"]) {
+      grid-area: 2 / 2;
+    }
+    [data-box="frame"] {
+      grid-area: 2 / 2 / 4 / -1;
+    }
+    [data-box="answer"] {
+      grid-area: 3 / 2 / 4 / -1;
+    }
+  }
+}
+
+/* The label rests in the middle, and makes room as soon as you write. */
+@scope ([data-field="floating"]) to (:scope [data-field]) {
+  [data-box="words"] ~ :not([data-box]) {
+    align-self: center;
+  }
+  :where(:scope, *)[data-box="box"] {
+    --field-edge: 12px;
+  }
+  [data-box="line"],
+  :where(:scope, *)[data-box="box"]:not(:has(> [data-box="line"])) {
+    padding: calc(7px - 4px * var(--field-small, 0)) 16px
+      calc(5px - 4px * var(--field-small, 0));
+  }
+  [data-box="name"] {
+    /* It gets a quarter larger while it rests, and still has to fit. */
+    inline-size: fit-content;
+    max-inline-size: 80%;
+    margin-bottom: 0;
+    transform-origin: left;
+    transition: transform 180ms var(--ease-snug);
+    &:is([dir="rtl"] *) {
+      transform-origin: right;
+    }
+  }
+  :where(:scope, *)[data-box="box"]:not(
+      :focus-within,
+      [data-popup-open],
+      [data-invalid]
+    )
+    [data-box="name"]:has(
+      + :is(input, textarea):placeholder-shown,
+      + div > :is(input, textarea):first-child:placeholder-shown,
+      + div > [aria-hidden] + textarea:placeholder-shown,
+      + [data-box="hint"],
+      + span > [data-box="hint"]
+    ) {
+    transform: translateY(13px) scale(1.25);
+    pointer-events: none;
+    & + :is(input, textarea)::placeholder,
+    & + div > :is(input, textarea)::placeholder {
+      color: transparent;
+    }
+    & + [data-box="hint"],
+    & + span > [data-box="hint"] {
+      opacity: 0;
+    }
+  }
+}
+
+/* Only a line to write on. */
+@scope ([data-field="underlined"]) to (:scope [data-field]) {
+  :where(:scope, *)[data-box="box"] {
+    --field-edge: 0px;
+  }
+  [data-box="line"],
+  :where(:scope, *)[data-box="box"]:not(:has(> [data-box="line"])) {
+    padding: 0 0 calc(6px - 3px * var(--field-small, 0));
+    box-shadow: inset 0 -1px 0 var(--field-line);
+    transition: box-shadow 200ms;
+  }
+  :where(:scope, *)[data-box="box"]:is(:focus-within, [data-popup-open])
+    > [data-box="line"],
+  :where(:scope, *)[data-box="box"]:is(:focus-within, [data-popup-open]):not(
+      :has(> [data-box="line"])
+    ) {
+    box-shadow: inset 0 -2px 0 var(--field-line);
+  }
+  :where(:scope, *)[data-box="box"] > [data-box="frame"] {
+    box-shadow: none;
+  }
+  [data-box="answer"] > div > div {
+    padding-inline: 0;
+    border: 0;
+    background: none;
+  }
+  :where(:scope, *)[data-box="bare"],
+  :where(:scope, *)[data-snug="input"],
+  :where(:scope, *)[data-snug="textarea"],
+  :where(:scope, *)[data-snug="input-group"],
+  [data-snug="select-trigger"],
+  [data-snug="combobox-chips"] {
+    border-radius: 0;
+    box-shadow: inset 0 -1px 0 var(--field-line);
+    &:is(:focus-within, [data-popup-open]) {
+      box-shadow: inset 0 -2px 0 var(--field-line);
+    }
+  }
+  :where(:scope, *)[data-snug="input"],
+  :where(:scope, *)[data-snug="textarea"],
+  [data-snug="select-trigger"],
+  [data-snug="input-group-addon"][data-align="inline-start"] {
+    padding-inline-start: 0;
+  }
+}
+
 /** Light that passes over words, for as long as something is busy. */
 @utility shining {
   background-image: linear-gradient(

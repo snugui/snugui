@@ -53,6 +53,8 @@ function CurrencyInput({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   disabled,
@@ -132,6 +134,8 @@ function CurrencyInput({
       error={problem}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       className={className}
       trailing={[
         { title: "Less", Icon: MinusIcon, by: -step, end: min },

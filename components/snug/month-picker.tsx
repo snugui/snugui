@@ -69,6 +69,8 @@ function YearBox({
   autoFocus,
   disabled,
   look,
+  field,
+  fieldSize,
   motion,
   className,
   root,
@@ -116,6 +118,8 @@ function YearBox({
         error={error}
         disabled={disabled}
         look={look}
+        field={field}
+        fieldSize={fieldSize}
         motion={motion}
         className={cn("relative", className)}
         trailing={<CalendarIcon className="size-4.5 text-muted-foreground" />}
@@ -124,6 +128,7 @@ function YearBox({
           {...inputProps(inputId, error, disabled)}
           ref={ref}
           autoFocus={autoFocus}
+          data-box={said ? undefined : "hint"}
           className={cn(
             inputStyle,
             "truncate text-start after:absolute after:inset-0 after:rounded-[18px]",

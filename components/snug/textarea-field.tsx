@@ -27,6 +27,8 @@ function TextareaField({
   label,
   error,
   look,
+  field,
+  fieldSize,
   className,
   id,
   disabled,
@@ -62,6 +64,8 @@ function TextareaField({
       error={problem}
       disabled={disabled}
       look={look}
+      field={field}
+      fieldSize={fieldSize}
       className={className}
       answer={
         (description || left !== null) && (
@@ -87,6 +91,7 @@ function TextareaField({
     >
       <textarea
         data-motion={motion}
+        placeholder=" "
         {...props}
         {...inputProps(inputId, problem, disabled)}
         value={value}
